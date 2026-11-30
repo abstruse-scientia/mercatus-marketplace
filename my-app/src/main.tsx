@@ -25,7 +25,7 @@ import OrderConfirmation from "./components/OrderConfirmation.tsx";
 
 import Orders from "./components/Orders.tsx";
 import AccountLayout from "./components/AccountLayout.tsx";
-import AddressBook from "./components/AddressBook.tsx";
+import AddressBook from "@/features/addresses/components/AddressBook";
 import UserProfile from "./components/UserProfile.tsx";
 
 // Admin Imports
@@ -55,23 +55,14 @@ const routeDefinitions = createRoutesFromElements(
 
     {/* Protected Routes */}
     <Route element={<ProtectedRoute />}>
-      <Route
-        path="/orders"
-        element={<Orders />}
-      />
-      <Route
-        path="/orders/:orderId"
-        element={<OrderConfirmation />}
-      />
-      <Route
-        path="/checkout"
-        element={<Checkout />}
-      />
+      <Route path="/orders" element={<Orders />} />
+      <Route path="/orders/:orderId" element={<OrderConfirmation />} />
+      <Route path="/checkout" element={<Checkout />} />
       <Route path="/account" element={<AccountLayout />}>
         <Route index element={<Navigate to="profile" replace />} />
         <Route path="profile" element={<UserProfile />} />
         <Route path="addresses" element={<AddressBook />} />
-        <Route path="orders" element={<Orders />} />
+        <Route path="orders" element={<Navigate to="/orders" replace />} />
       </Route>
     </Route>
 
