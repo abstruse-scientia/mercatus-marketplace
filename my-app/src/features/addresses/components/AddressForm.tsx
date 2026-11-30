@@ -1,11 +1,23 @@
 import React, { useState, useEffect } from "react";
 import type { AddressRequest, Address } from "@/types";
+import { FormField } from "./FormField";
+import {
+  COUNTRY_CODES,
+  parsePhoneNumber,
+  buildFullPhoneNumber,
+  validateAddressField,
+  validateAddressForm,
+  type AddressFormData,
+} from "@/features/addresses/addressValidation";
 
-interface AddressFormProps {
+export interface AddressFormProps {
   initialData?: Address | null;
   onClose: () => void;
   onSave: (data: AddressRequest) => Promise<void>;
   isSaving: boolean;
+  submitLabel?: string;
+  cancelLabel?: string;
+  showDefaultCheckbox?: boolean;
 }
 
 const AddressForm = ({
@@ -13,10 +25,14 @@ const AddressForm = ({
   onClose,
   onSave,
   isSaving,
+  submitLabel = "Save Address",
+  cancelLabel = "Cancel",
+  showDefaultCheckbox = true,
 }: AddressFormProps) => {
-  const [formData, setFormData] = useState<AddressRequest>({
+  const [formData, setFormData] = useState<AddressFormData>({
     fullName: "",
-    mobileNumber: "",
+    countryCode: "+91",
+    phoneDigits: "",
     flatHouse: "",
     area: "",
     landmark: "",
@@ -27,262 +43,345 @@ const AddressForm = ({
     isDefault: false,
   });
 
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
   useEffect(() => {
     if (initialData) {
+      const parsedPhone = parsePhoneNumber(initialData.mobileNumber);
+
       setFormData({
-        fullName: initialData.fullName,
-        mobileNumber: initialData.mobileNumber,
-        flatHouse: initialData.flatHouse,
-        area: initialData.area,
+        fullName: initialData.fullName || "",
+        countryCode: parsedPhone.countryCode,
+        phoneDigits: parsedPhone.phoneDigits,
+        flatHouse: initialData.flatHouse || "",
+        area: initialData.area && initialData.area !== "N/A" ? initialData.area : "",
         landmark: initialData.landmark || "",
-        pincode: initialData.pincode,
-        city: initialData.city,
-        state: initialData.state,
-        country: initialData.country,
-        isDefault: initialData.isDefault,
+        pincode: initialData.pincode || "",
+        city: initialData.city || "",
+        state: initialData.state || "",
+        country: initialData.country || "India",
+        isDefault: Boolean(initialData.isDefault),
       });
+      setTouched({});
     }
   }, [initialData]);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { name, value, type } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]:
-        type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
+      [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
     }));
+  };
+
+  const handleBlur = (field: keyof AddressFormData) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+  };
+
+  const getFieldError = (field: keyof AddressFormData): string | undefined => {
+    if (!touched[field]) return undefined;
+    const value = typeof formData[field] === "string" ? (formData[field] as string) : "";
+    return validateAddressField(field, value) || undefined;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSave(formData);
+
+    // Mark all fields as touched on submit
+    const allTouched: Record<string, boolean> = {
+      fullName: true,
+      phoneDigits: true,
+      flatHouse: true,
+      area: true,
+      pincode: true,
+      city: true,
+      state: true,
+      country: true,
+    };
+    setTouched(allTouched);
+
+    const validationErrors = validateAddressForm(formData);
+    const hasErrors = Object.values(validationErrors).some(Boolean);
+
+    if (hasErrors) {
+      return;
+    }
+
+    const fullMobile = buildFullPhoneNumber(
+      formData.countryCode,
+      formData.phoneDigits
+    );
+
+    const payload: AddressRequest = {
+      fullName: formData.fullName.trim(),
+      mobileNumber: fullMobile,
+      flatHouse: formData.flatHouse.trim(),
+      area: formData.area.trim(),
+      landmark: formData.landmark?.trim() || "",
+      pincode: formData.pincode.trim(),
+      city: formData.city.trim(),
+      state: formData.state.trim(),
+      country: formData.country.trim(),
+      isDefault: formData.isDefault,
+    };
+
+    await onSave(payload);
   };
 
   return (
     <div className="w-full bg-card text-card-foreground">
-      {/* Top Header */}
-      <div className="border-b border-border pb-4 mb-6">
-        <button
-          type="button"
-          onClick={onClose}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors mb-2"
-        >
-          ← Back to Addresses
-        </button>
-        <h2 className="text-sm sm:text-base font-bold uppercase tracking-wider text-foreground">
-          {initialData ? "Edit Address" : "Add New Address"}
-        </h2>
-      </div>
-
-      {/* Full-Width Form Grid */}
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {/* Full Name & Phone Number */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-foreground">
-              Full Name
-            </label>
+          <FormField
+            id="address-fullName"
+            label="Full Name"
+            required
+            error={getFieldError("fullName")}
+          >
             <input
+              id="address-fullName"
               type="text"
               name="fullName"
-              required
               value={formData.fullName}
               onChange={handleChange}
+              onBlur={() => handleBlur("fullName")}
               placeholder="Enter full name"
-              className="w-full px-3.5 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground"
+              className={`w-full px-3.5 py-2.5 rounded-none border bg-background text-foreground text-xs sm:text-sm focus:outline-none transition-colors placeholder:text-muted-foreground ${
+                getFieldError("fullName")
+                  ? "border-destructive focus:border-destructive"
+                  : "border-border focus:border-foreground"
+              }`}
             />
-          </div>
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-foreground">
-              Mobile Number
-            </label>
-            <input
-              type="tel"
-              name="mobileNumber"
-              required
-              value={formData.mobileNumber}
-              onChange={handleChange}
-              placeholder="Enter mobile number"
-              className="w-full px-3.5 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground"
-            />
-          </div>
+          </FormField>
+
+          <FormField
+            id="address-phoneDigits"
+            label="Mobile Number"
+            required
+            error={getFieldError("phoneDigits")}
+          >
+            <div className="flex gap-2">
+              <select
+                id="address-countryCode"
+                name="countryCode"
+                value={formData.countryCode}
+                onChange={handleChange}
+                aria-label="Country Code"
+                className="w-28 px-2 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors cursor-pointer shrink-0"
+              >
+                {COUNTRY_CODES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+              <input
+                id="address-phoneDigits"
+                type="tel"
+                name="phoneDigits"
+                value={formData.phoneDigits}
+                onChange={handleChange}
+                onBlur={() => handleBlur("phoneDigits")}
+                placeholder="Enter mobile number"
+                className={`flex-1 min-w-0 px-3.5 py-2.5 rounded-none border bg-background text-foreground text-xs sm:text-sm focus:outline-none transition-colors placeholder:text-muted-foreground ${
+                  getFieldError("phoneDigits")
+                    ? "border-destructive focus:border-destructive"
+                    : "border-border focus:border-foreground"
+                }`}
+              />
+            </div>
+          </FormField>
         </div>
 
+        {/* Flat / House No. & Area */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-foreground">
-              Flat / House No.
-            </label>
+          <FormField
+            id="address-flatHouse"
+            label="Flat / House No."
+            required
+            error={getFieldError("flatHouse")}
+          >
             <input
+              id="address-flatHouse"
               type="text"
               name="flatHouse"
-              required
               value={formData.flatHouse}
               onChange={handleChange}
+              onBlur={() => handleBlur("flatHouse")}
               placeholder="Enter flat, house no."
-              className="w-full px-3.5 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground"
+              className={`w-full px-3.5 py-2.5 rounded-none border bg-background text-foreground text-xs sm:text-sm focus:outline-none transition-colors placeholder:text-muted-foreground ${
+                getFieldError("flatHouse")
+                  ? "border-destructive focus:border-destructive"
+                  : "border-border focus:border-foreground"
+              }`}
             />
-          </div>
+          </FormField>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-foreground">
-              Area / Street
-            </label>
+          <FormField
+            id="address-area"
+            label="Area / Street"
+            required
+            error={getFieldError("area")}
+          >
             <input
+              id="address-area"
               type="text"
               name="area"
-              required
               value={formData.area}
               onChange={handleChange}
+              onBlur={() => handleBlur("area")}
               placeholder="Enter area or street"
-              className="w-full px-3.5 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground"
+              className={`w-full px-3.5 py-2.5 rounded-none border bg-background text-foreground text-xs sm:text-sm focus:outline-none transition-colors placeholder:text-muted-foreground ${
+                getFieldError("area")
+                  ? "border-destructive focus:border-destructive"
+                  : "border-border focus:border-foreground"
+              }`}
             />
-          </div>
+          </FormField>
         </div>
 
+        {/* Landmark & Pincode */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-foreground">
-              Landmark{" "}
-              <span className="text-muted-foreground font-normal lowercase">
-                (optional)
-              </span>
-            </label>
+          <FormField
+            id="address-landmark"
+            label="Landmark"
+            optional
+          >
             <input
+              id="address-landmark"
               type="text"
               name="landmark"
-              value={formData.landmark}
+              value={formData.landmark || ""}
               onChange={handleChange}
               placeholder="Enter landmark"
               className="w-full px-3.5 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground"
             />
-          </div>
+          </FormField>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-foreground">
-              Pincode
-            </label>
+          <FormField
+            id="address-pincode"
+            label="Pincode / Postal Code"
+            required
+            error={getFieldError("pincode")}
+          >
             <input
+              id="address-pincode"
               type="text"
               name="pincode"
-              required
               value={formData.pincode}
               onChange={handleChange}
+              onBlur={() => handleBlur("pincode")}
               placeholder="Enter pincode"
-              className="w-full px-3.5 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground"
+              className={`w-full px-3.5 py-2.5 rounded-none border bg-background text-foreground text-xs sm:text-sm focus:outline-none transition-colors placeholder:text-muted-foreground ${
+                getFieldError("pincode")
+                  ? "border-destructive focus:border-destructive"
+                  : "border-border focus:border-foreground"
+              }`}
             />
-          </div>
+          </FormField>
         </div>
 
+        {/* City & State (Free-text input) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-foreground">
-              City
-            </label>
+          <FormField
+            id="address-city"
+            label="City"
+            required
+            error={getFieldError("city")}
+          >
             <input
+              id="address-city"
               type="text"
               name="city"
-              required
               value={formData.city}
               onChange={handleChange}
+              onBlur={() => handleBlur("city")}
               placeholder="Enter city"
-              className="w-full px-3.5 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground"
+              className={`w-full px-3.5 py-2.5 rounded-none border bg-background text-foreground text-xs sm:text-sm focus:outline-none transition-colors placeholder:text-muted-foreground ${
+                getFieldError("city")
+                  ? "border-destructive focus:border-destructive"
+                  : "border-border focus:border-foreground"
+              }`}
             />
-          </div>
+          </FormField>
 
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold uppercase tracking-wider text-foreground">
-              State
-            </label>
-            <select
+          <FormField
+            id="address-state"
+            label="State"
+            required
+            error={getFieldError("state")}
+          >
+            <input
+              id="address-state"
+              type="text"
               name="state"
-              required
               value={formData.state}
               onChange={handleChange}
-              className="w-full px-3.5 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors cursor-pointer"
-            >
-              <option value="" disabled>
-                Select state
-              </option>
-              <option value="Andhra Pradesh">Andhra Pradesh</option>
-              <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-              <option value="Assam">Assam</option>
-              <option value="Bihar">Bihar</option>
-              <option value="Chhattisgarh">Chhattisgarh</option>
-              <option value="Goa">Goa</option>
-              <option value="Gujarat">Gujarat</option>
-              <option value="Haryana">Haryana</option>
-              <option value="Himachal Pradesh">Himachal Pradesh</option>
-              <option value="Jharkhand">Jharkhand</option>
-              <option value="Karnataka">Karnataka</option>
-              <option value="Kerala">Kerala</option>
-              <option value="Madhya Pradesh">Madhya Pradesh</option>
-              <option value="Maharashtra">Maharashtra</option>
-              <option value="Manipur">Manipur</option>
-              <option value="Meghalaya">Meghalaya</option>
-              <option value="Mizoram">Mizoram</option>
-              <option value="Nagaland">Nagaland</option>
-              <option value="Odisha">Odisha</option>
-              <option value="Punjab">Punjab</option>
-              <option value="Rajasthan">Rajasthan</option>
-              <option value="Sikkim">Sikkim</option>
-              <option value="Tamil Nadu">Tamil Nadu</option>
-              <option value="Telangana">Telangana</option>
-              <option value="Tripura">Tripura</option>
-              <option value="Uttar Pradesh">Uttar Pradesh</option>
-              <option value="Uttarakhand">Uttarakhand</option>
-              <option value="West Bengal">West Bengal</option>
-              <option value="Andaman and Nicobar Islands">
-                Andaman and Nicobar Islands
-              </option>
-              <option value="Chandigarh">Chandigarh</option>
-              <option value="Dadra and Nagar Haveli and Daman and Diu">
-                Dadra and Nagar Haveli and Daman and Diu
-              </option>
-              <option value="Delhi">Delhi</option>
-              <option value="Jammu and Kashmir">Jammu and Kashmir</option>
-              <option value="Ladakh">Ladakh</option>
-              <option value="Lakshadweep">Lakshadweep</option>
-              <option value="Puducherry">Puducherry</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="space-y-1.5 max-w-md">
-          <label className="block text-xs font-bold uppercase tracking-wider text-foreground">
-            Country
-          </label>
-          <select
-            name="country"
-            required
-            value={formData.country}
-            onChange={handleChange}
-            className="w-full px-3.5 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors cursor-pointer"
-          >
-            <option value="India">India</option>
-          </select>
-        </div>
-
-        <div className="pt-2">
-          <label className="inline-flex items-center gap-3 cursor-pointer group select-none">
-            <input
-              type="checkbox"
-              name="isDefault"
-              checked={formData.isDefault}
-              onChange={handleChange}
-              className="w-4 h-4 rounded-none border border-border accent-foreground cursor-pointer"
+              onBlur={() => handleBlur("state")}
+              placeholder="Enter state"
+              className={`w-full px-3.5 py-2.5 rounded-none border bg-background text-foreground text-xs sm:text-sm focus:outline-none transition-colors placeholder:text-muted-foreground ${
+                getFieldError("state")
+                  ? "border-destructive focus:border-destructive"
+                  : "border-border focus:border-foreground"
+              }`}
             />
-            <div className="flex flex-col">
-              <span className="text-xs font-bold uppercase tracking-wider text-foreground">
-                Set as Default Address
-              </span>
-              <span className="text-[11px] text-muted-foreground">
-                This will be used as your primary shipping address.
-              </span>
-            </div>
-          </label>
+          </FormField>
         </div>
+
+        {/* Country */}
+        <div className="space-y-1.5 max-w-md">
+          <FormField
+            id="address-country"
+            label="Country"
+            required
+            error={getFieldError("country")}
+          >
+            <input
+              id="address-country"
+              type="text"
+              name="country"
+              value={formData.country}
+              onChange={handleChange}
+              onBlur={() => handleBlur("country")}
+              placeholder="Enter country"
+              className={`w-full px-3.5 py-2.5 rounded-none border bg-background text-foreground text-xs sm:text-sm focus:outline-none transition-colors placeholder:text-muted-foreground ${
+                getFieldError("country")
+                  ? "border-destructive focus:border-destructive"
+                  : "border-border focus:border-foreground"
+              }`}
+            />
+          </FormField>
+        </div>
+
+        {/* Default Checkbox */}
+        {showDefaultCheckbox && (
+          <div className="pt-2">
+            <label
+              htmlFor="address-isDefault"
+              className="inline-flex items-center gap-3 cursor-pointer group select-none"
+            >
+              <input
+                id="address-isDefault"
+                type="checkbox"
+                name="isDefault"
+                checked={formData.isDefault}
+                onChange={handleChange}
+                className="w-4 h-4 rounded-none border border-border accent-foreground cursor-pointer"
+              />
+              <div className="flex flex-col">
+                <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Set as Default Address
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  This will be used as your primary shipping address.
+                </span>
+              </div>
+            </label>
+          </div>
+        )}
 
         {/* Actions Bottom Bar */}
         <div className="pt-6 border-t border-border flex items-center justify-end gap-3">
@@ -290,16 +389,16 @@ const AddressForm = ({
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="px-5 py-2 border border-border bg-card text-foreground text-xs font-bold uppercase tracking-wider hover:bg-muted transition-colors rounded-none disabled:opacity-50"
+            className="px-5 py-2 border border-border bg-card text-foreground text-xs font-bold uppercase tracking-wider hover:bg-muted transition-colors rounded-none disabled:opacity-50 cursor-pointer"
           >
-            Cancel
+            {cancelLabel}
           </button>
           <button
             type="submit"
             disabled={isSaving}
-            className="px-6 py-2 border border-foreground bg-foreground text-background text-xs font-bold uppercase tracking-wider hover:bg-background hover:text-foreground transition-colors rounded-none disabled:opacity-50"
+            className="px-6 py-2 border border-foreground bg-foreground text-background text-xs font-bold uppercase tracking-wider hover:bg-background hover:text-foreground transition-colors rounded-none disabled:opacity-50 cursor-pointer"
           >
-            {isSaving ? "Saving..." : "Save Address"}
+            {isSaving ? "Saving..." : submitLabel}
           </button>
         </div>
       </form>
