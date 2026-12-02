@@ -100,10 +100,9 @@ export default function Checkout() {
   };
 
   const handleSaveNewAddress = async (data: AddressRequest) => {
-    let newAddressId = Date.now();
+    if (isSavingAddress) return;
     const isFirstAddress = addresses.length === 0;
 
-    // Persist to backend if possible
     try {
       setIsSavingAddress(true);
       const addressPayload: AddressRequest = {
@@ -111,35 +110,44 @@ export default function Checkout() {
         isDefault: isFirstAddress,
       };
       const res = await addressesApi.addAddress(addressPayload);
-      if (res && res.addressId) {
-        newAddressId = res.addressId;
+
+      if (!res?.addressId) {
+        toast.error("Failed to save address");
+        return;
       }
-    } catch {
-      // Offline / mock fallback
+
+      const newSavedAddress: SavedAddress = {
+        id: res.addressId,
+        name: data.fullName,
+        line: `${data.flatHouse}, ${data.area}`,
+        city: data.city,
+        state: data.state,
+        zip: data.pincode,
+        phone: data.mobileNumber,
+        isDefault: isFirstAddress,
+      };
+
+      setAddresses((prev) => [newSavedAddress, ...prev]);
+      setSelectedId(newSavedAddress.id);
+      setShowNewAddressForm(false);
+      setIsAddressListExpanded(false);
+      toast.success("Address added");
+    } catch (error: unknown) {
+      const responseData = (
+        error as { response?: { data?: { errorMessage?: unknown } } }
+      )?.response?.data;
+      const errMessage =
+        typeof responseData?.errorMessage === "string"
+          ? responseData.errorMessage
+          : undefined;
+      toast.error(errMessage || "Failed to save address");
     } finally {
       setIsSavingAddress(false);
     }
-
-    const newSavedAddress: SavedAddress = {
-      id: newAddressId,
-      name: data.fullName,
-      line: `${data.flatHouse}, ${data.area}`,
-      city: data.city,
-      state: data.state,
-      zip: data.pincode,
-      phone: data.mobileNumber,
-      isDefault: isFirstAddress,
-    };
-
-    setAddresses((prev) => [newSavedAddress, ...prev]);
-    setSelectedId(newSavedAddress.id);
-    setShowNewAddressForm(false);
-    setIsAddressListExpanded(false);
-    toast.success("Address added");
   };
 
   const handleContinueToPayment = () => {
-    if (showNewAddressForm) {
+    if (showNewAddressForm || isSavingAddress) {
       return;
     }
 
@@ -418,19 +426,11 @@ export default function Checkout() {
                 {/* Add New Address Form (or Empty state if no saved addresses) */}
                 {showNewAddressForm && (
                   <div className="space-y-6 animate-in fade-in duration-200">
-                    {/* If user has saved addresses, show "Use a saved address" link to go back */}
                     {addresses.length > 0 && (
-                      <div className="flex justify-between items-center pb-2">
+                      <div className="pb-2">
                         <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                           New address
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => setShowNewAddressForm(false)}
-                          className="text-xs uppercase tracking-wider text-muted-foreground hover:text-foreground underline underline-offset-4 transition-colors cursor-pointer"
-                        >
-                          ← Use a saved address
-                        </button>
                       </div>
                     )}
 
@@ -680,7 +680,7 @@ export default function Checkout() {
                 <button
                   type="button"
                   onClick={handleContinueToPayment}
-                  disabled={showNewAddressForm}
+                  disabled={showNewAddressForm || isSavingAddress}
                   className="w-full h-[48px] bg-foreground text-background text-xs font-bold uppercase tracking-widest rounded-none hover:bg-foreground/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center border border-foreground shadow-none cursor-pointer"
                 >
                   {showNewAddressForm
