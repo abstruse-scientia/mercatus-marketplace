@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import type { AddressRequest, Address } from "@/types";
 import { FormField } from "./FormField";
 import {
@@ -12,7 +12,7 @@ import {
 
 export interface AddressFormProps {
   initialData?: Address | null;
-  onClose: () => void;
+  onCancel: () => void;
   onSave: (data: AddressRequest) => Promise<void>;
   isSaving: boolean;
   submitLabel?: string;
@@ -20,51 +20,54 @@ export interface AddressFormProps {
   showDefaultCheckbox?: boolean;
 }
 
+const getInitialFormData = (initialData?: Address | null): AddressFormData => {
+  if (!initialData) {
+    return {
+      fullName: "",
+      countryCode: "+91",
+      phoneDigits: "",
+      flatHouse: "",
+      area: "",
+      landmark: "",
+      pincode: "",
+      city: "",
+      state: "",
+      country: "India",
+      isDefault: false,
+    };
+  }
+
+  const parsedPhone = parsePhoneNumber(initialData.mobileNumber);
+
+  return {
+    fullName: initialData.fullName || "",
+    countryCode: parsedPhone.countryCode,
+    phoneDigits: parsedPhone.phoneDigits,
+    flatHouse: initialData.flatHouse || "",
+    area: initialData.area && initialData.area !== "N/A" ? initialData.area : "",
+    landmark: initialData.landmark || "",
+    pincode: initialData.pincode || "",
+    city: initialData.city || "",
+    state: initialData.state || "",
+    country: initialData.country || "India",
+    isDefault: Boolean(initialData.isDefault),
+  };
+};
+
 const AddressForm = ({
   initialData,
-  onClose,
+  onCancel,
   onSave,
   isSaving,
   submitLabel = "Save Address",
   cancelLabel = "Cancel",
   showDefaultCheckbox = true,
 }: AddressFormProps) => {
-  const [formData, setFormData] = useState<AddressFormData>({
-    fullName: "",
-    countryCode: "+91",
-    phoneDigits: "",
-    flatHouse: "",
-    area: "",
-    landmark: "",
-    pincode: "",
-    city: "",
-    state: "",
-    country: "India",
-    isDefault: false,
-  });
+  const [formData, setFormData] = useState<AddressFormData>(() =>
+    getInitialFormData(initialData)
+  );
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    if (initialData) {
-      const parsedPhone = parsePhoneNumber(initialData.mobileNumber);
-
-      setFormData({
-        fullName: initialData.fullName || "",
-        countryCode: parsedPhone.countryCode,
-        phoneDigits: parsedPhone.phoneDigits,
-        flatHouse: initialData.flatHouse || "",
-        area: initialData.area && initialData.area !== "N/A" ? initialData.area : "",
-        landmark: initialData.landmark || "",
-        pincode: initialData.pincode || "",
-        city: initialData.city || "",
-        state: initialData.state || "",
-        country: initialData.country || "India",
-        isDefault: Boolean(initialData.isDefault),
-      });
-      setTouched({});
-    }
-  }, [initialData]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -83,7 +86,7 @@ const AddressForm = ({
   const getFieldError = (field: keyof AddressFormData): string | undefined => {
     if (!touched[field]) return undefined;
     const value = typeof formData[field] === "string" ? (formData[field] as string) : "";
-    return validateAddressField(field, value) || undefined;
+    return validateAddressField(field, value, formData) || undefined;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -387,7 +390,7 @@ const AddressForm = ({
         <div className="pt-6 border-t border-border flex items-center justify-end gap-3">
           <button
             type="button"
-            onClick={onClose}
+            onClick={onCancel}
             disabled={isSaving}
             className="px-5 py-2 border border-border bg-card text-foreground text-xs font-bold uppercase tracking-wider hover:bg-muted transition-colors rounded-none disabled:opacity-50 cursor-pointer"
           >
