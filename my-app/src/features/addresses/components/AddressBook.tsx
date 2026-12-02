@@ -196,9 +196,22 @@ const AddressBook = () => {
       ) : (
         /* Adding View: Add New Address (or Edit Address) Form */
         <div className="w-full">
+          <div className="border-b border-border pb-4 mb-6">
+            <button
+              type="button"
+              onClick={handleCloseForm}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors mb-2 cursor-pointer"
+            >
+              ← Back to Addresses
+            </button>
+            <h2 className="text-sm sm:text-base font-bold uppercase tracking-wider text-foreground">
+              {editingAddress ? "Edit Address" : "Add New Address"}
+            </h2>
+          </div>
           <AddressForm
+            key={editingAddress ? `edit-${editingAddress.addressId}` : "new-address"}
             initialData={editingAddress}
-            onClose={handleCloseForm}
+            onCancel={handleCloseForm}
             onSave={handleSaveAddress}
             isSaving={isSaving}
           />
