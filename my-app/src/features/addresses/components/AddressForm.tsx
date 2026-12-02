@@ -12,7 +12,7 @@ import {
 
 export interface AddressFormProps {
   initialData?: Address | null;
-  onCancel: () => void;
+  onCancel?: () => void;
   onSave: (data: AddressRequest) => Promise<void>;
   isSaving: boolean;
   submitLabel?: string;
@@ -388,14 +388,16 @@ const AddressForm = ({
 
         {/* Actions Bottom Bar */}
         <div className="pt-6 border-t border-border flex items-center justify-end gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={isSaving}
-            className="px-5 py-2 border border-border bg-card text-foreground text-xs font-bold uppercase tracking-wider hover:bg-muted transition-colors rounded-none disabled:opacity-50 cursor-pointer"
-          >
-            {cancelLabel}
-          </button>
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={isSaving}
+              className="px-5 py-2 border border-border bg-card text-foreground text-xs font-bold uppercase tracking-wider hover:bg-muted transition-colors rounded-none disabled:opacity-50 cursor-pointer"
+            >
+              {cancelLabel}
+            </button>
+          )}
           <button
             type="submit"
             disabled={isSaving}
