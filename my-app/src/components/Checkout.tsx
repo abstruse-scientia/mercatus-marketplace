@@ -100,10 +100,9 @@ export default function Checkout() {
   };
 
   const handleSaveNewAddress = async (data: AddressRequest) => {
-    let newAddressId = Date.now();
+    if (isSavingAddress) return;
     const isFirstAddress = addresses.length === 0;
 
-    // Persist to backend if possible
     try {
       setIsSavingAddress(true);
       const addressPayload: AddressRequest = {
@@ -111,31 +110,40 @@ export default function Checkout() {
         isDefault: isFirstAddress,
       };
       const res = await addressesApi.addAddress(addressPayload);
-      if (res && res.addressId) {
-        newAddressId = res.addressId;
+
+      if (!res?.addressId) {
+        toast.error("Failed to save address");
+        return;
       }
-    } catch {
-      // Offline / mock fallback
+
+      const newSavedAddress: SavedAddress = {
+        id: res.addressId,
+        name: data.fullName,
+        line: `${data.flatHouse}, ${data.area}`,
+        city: data.city,
+        state: data.state,
+        zip: data.pincode,
+        phone: data.mobileNumber,
+        isDefault: isFirstAddress,
+      };
+
+      setAddresses((prev) => [newSavedAddress, ...prev]);
+      setSelectedId(newSavedAddress.id);
+      setShowNewAddressForm(false);
+      setIsAddressListExpanded(false);
+      toast.success("Address added");
+    } catch (error: unknown) {
+      const responseData = (
+        error as { response?: { data?: { errorMessage?: unknown } } }
+      )?.response?.data;
+      const errMessage =
+        typeof responseData?.errorMessage === "string"
+          ? responseData.errorMessage
+          : undefined;
+      toast.error(errMessage || "Failed to save address");
     } finally {
       setIsSavingAddress(false);
     }
-
-    const newSavedAddress: SavedAddress = {
-      id: newAddressId,
-      name: data.fullName,
-      line: `${data.flatHouse}, ${data.area}`,
-      city: data.city,
-      state: data.state,
-      zip: data.pincode,
-      phone: data.mobileNumber,
-      isDefault: isFirstAddress,
-    };
-
-    setAddresses((prev) => [newSavedAddress, ...prev]);
-    setSelectedId(newSavedAddress.id);
-    setShowNewAddressForm(false);
-    setIsAddressListExpanded(false);
-    toast.success("Address added");
   };
 
   const handleContinueToPayment = () => {
