@@ -88,18 +88,71 @@ export const buildFullPhoneNumber = (
 
 export const MAX_MOBILE_NUMBER_LENGTH = 15;
 
+export const ADDRESS_FIELD_MAX_LENGTHS = {
+  fullName: 100,
+  flatHouse: 255,
+  area: 255,
+  landmark: 255,
+  city: 50,
+  state: 50,
+  country: 50,
+  pincode: 10,
+} as const;
+
+export const ADDRESS_REQUIRED_FIELDS: Array<keyof AddressFormData> = [
+  "fullName",
+  "phoneDigits",
+  "flatHouse",
+  "area",
+  "pincode",
+  "city",
+  "state",
+  "country",
+];
+
+const HAS_LETTER_REGEX = /\p{L}/u;
+const CITY_OR_STATE_REGEX = /^[\p{L}\p{M} '\u2019.-]+$/u;
+const INDIA_PINCODE_REGEX = /^\d{6}$/;
+const INTL_PINCODE_REGEX = /^[a-zA-Z0-9]{3,10}$/;
+
+const validatePlaceName = (
+  label: string,
+  trimmed: string,
+  maxLength: number
+): string => {
+  if (!trimmed) return `${label} is required`;
+  if (!CITY_OR_STATE_REGEX.test(trimmed)) {
+    return `${label} can only contain letters, spaces, hyphens, apostrophes, and periods`;
+  }
+  if (!HAS_LETTER_REGEX.test(trimmed)) {
+    return `${label} must contain at least one letter`;
+  }
+  if (trimmed.length > maxLength) {
+    return `${label} cannot exceed ${maxLength} characters`;
+  }
+  return "";
+};
+
 /**
  * Validates an individual address form field.
  */
 export const validateAddressField = (
   name: keyof AddressFormData,
   value: string,
-  formData?: Pick<AddressFormData, "countryCode">
+  formData?: Pick<AddressFormData, "countryCode" | "country">
 ): string => {
+  const trimmed = value.trim();
+
   switch (name) {
     case "fullName":
-      if (!value.trim()) return "Full name is required";
-      if (value.trim().length < 2) return "Full name must be at least 2 characters";
+      if (!trimmed) return "Full name is required";
+      if (trimmed.length < 2) return "Full name must be at least 2 characters";
+      if (!HAS_LETTER_REGEX.test(trimmed)) {
+        return "Full name must contain at least one letter";
+      }
+      if (trimmed.length > ADDRESS_FIELD_MAX_LENGTHS.fullName) {
+        return `Full name cannot exceed ${ADDRESS_FIELD_MAX_LENGTHS.fullName} characters`;
+      }
       return "";
     case "phoneDigits": {
       const cleaned = value.replace(/[^0-9]/g, "");
@@ -117,23 +170,46 @@ export const validateAddressField = (
       return "";
     }
     case "flatHouse":
-      if (!value.trim()) return "Flat / House number is required";
+      if (!trimmed) return "Flat / House number is required";
+      if (trimmed.length > ADDRESS_FIELD_MAX_LENGTHS.flatHouse) {
+        return `Flat / House number cannot exceed ${ADDRESS_FIELD_MAX_LENGTHS.flatHouse} characters`;
+      }
       return "";
     case "area":
-      if (!value.trim()) return "Area / Street is required";
+      if (!trimmed) return "Area / Street is required";
+      if (!HAS_LETTER_REGEX.test(trimmed)) {
+        return "Area / Street must contain at least one letter";
+      }
+      if (trimmed.length > ADDRESS_FIELD_MAX_LENGTHS.area) {
+        return `Area / Street cannot exceed ${ADDRESS_FIELD_MAX_LENGTHS.area} characters`;
+      }
       return "";
-    case "pincode":
-      if (!value.trim()) return "Pincode is required";
-      if (value.trim().length < 3) return "Enter a valid pincode";
+    case "landmark":
+      if (trimmed.length > ADDRESS_FIELD_MAX_LENGTHS.landmark) {
+        return `Landmark cannot exceed ${ADDRESS_FIELD_MAX_LENGTHS.landmark} characters`;
+      }
       return "";
+    case "pincode": {
+      if (!trimmed) return "Pincode is required";
+      const isIndia = (formData?.country ?? "India").trim().toLowerCase() === "india";
+      if (isIndia) {
+        if (!INDIA_PINCODE_REGEX.test(trimmed)) {
+          return "Pincode must be exactly 6 digits";
+        }
+      } else if (!INTL_PINCODE_REGEX.test(trimmed)) {
+        return "Postal code must be 3-10 letters or digits";
+      }
+      return "";
+    }
     case "city":
-      if (!value.trim()) return "City is required";
-      return "";
+      return validatePlaceName("City", trimmed, ADDRESS_FIELD_MAX_LENGTHS.city);
     case "state":
-      if (!value.trim()) return "State is required";
-      return "";
+      return validatePlaceName("State", trimmed, ADDRESS_FIELD_MAX_LENGTHS.state);
     case "country":
-      if (!value.trim()) return "Country is required";
+      if (!trimmed) return "Country is required";
+      if (trimmed.length > ADDRESS_FIELD_MAX_LENGTHS.country) {
+        return `Country cannot exceed ${ADDRESS_FIELD_MAX_LENGTHS.country} characters`;
+      }
       return "";
     default:
       return "";
@@ -148,18 +224,7 @@ export const validateAddressForm = (
 ): AddressFormErrors => {
   const errors: AddressFormErrors = {};
 
-  const fieldsToValidate: Array<keyof AddressFormData> = [
-    "fullName",
-    "phoneDigits",
-    "flatHouse",
-    "area",
-    "pincode",
-    "city",
-    "state",
-    "country",
-  ];
-
-  fieldsToValidate.forEach((field) => {
+  ADDRESS_REQUIRED_FIELDS.forEach((field) => {
     const val = typeof data[field] === "string" ? (data[field] as string) : "";
     const error = validateAddressField(field, val, data);
     if (error) {
