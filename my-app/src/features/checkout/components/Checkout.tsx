@@ -31,7 +31,7 @@ export default function Checkout() {
   const [currentStep, setCurrentStep] = useState<CheckoutStep>("shipping"); 
 
   // boolean flag to check if the form is being submitted or not
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { pay, isPaying } = usePayment();
   const [isSavingAddress, setIsSavingAddress] = useState(false);
 
   // Address array (of SavedAddress type) any new address will become part of this address array
@@ -150,97 +150,24 @@ export default function Checkout() {
   };
 
   const handleFinalPayment = async () => {
-    if (isSubmitting) return;
+    if (isPaying) return;
 
-    try {
-      setIsSubmitting(true);
+    const chosenAddress =
+      addresses.find((a) => a.id === selectedId) || addresses[0];
 
-      const chosenAddress = addresses.find((a) => a.id === selectedId) || addresses[0];
-
-      if (!chosenAddress) {
-        toast.error("Please select a shipping address");
-        setIsSubmitting(false);
-        return;
-      }
-
-      // Ensure address is synced to backend for order placement
-      let finalAddressId = chosenAddress.id;
-
-      // 2. Place Order Skeleton
-      const orderReference = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-      const orderResponse = await ordersApi.placeOrder({
-        orderReference,
-        addressId: finalAddressId,
-      });
-
-      // 3. Initiate Razorpay Payment
-      const paymentInfo = await ordersApi.initiatePayment(orderResponse.orderId);
-
-      const loadRazorpayScript = () =>
-        new Promise<boolean>((resolve) => {
-          if ((window as any).Razorpay) {
-            resolve(true);
-            return;
-          }
-          const script = document.createElement("script");
-          script.src = "https://checkout.razorpay.com/v1/checkout.js";
-          script.onload = () => resolve(true);
-          script.onerror = () => resolve(false);
-          document.body.appendChild(script);
-        });
-
-      const isLoaded = await loadRazorpayScript();
-      if (!isLoaded) {
-        toast.error("Failed to load Razorpay SDK. Please check your connection.");
-        setIsSubmitting(false);
-        return;
-      }
-
-      const options = {
-        key: import.meta.env.VITE_API_RAZORPAY_KEY_ID,
-        amount: paymentInfo.amount,
-        currency: paymentInfo.currency,
-        name: "MERCATUS",
-        description: "Order Payment",
-        order_id: paymentInfo.orderId,
-        handler: async function () {
-          toast.success("Payment Successful! Order Confirmed.");
-          await useCartStore.getState().fetchCart();
-          navigate(`/orders/${orderResponse.orderId}`, { replace: true });
-        },
-        modal: {
-          ondismiss: function () {
-            setIsSubmitting(false);
-            toast("Payment window closed. Your items are safe in your cart.", {
-              icon: "ℹ️",
-            });
-          },
-        },
-        prefill: {
-          name: chosenAddress.name,
-          contact: chosenAddress.phone,
-          email: userEmail || undefined,
-        },
-        theme: {
-          color: "#000000",
-        },
-      };
-
-      const rzp = new (window as any).Razorpay(options);
-      rzp.on("payment.failed", function (response: any) {
-        setIsSubmitting(false);
-        toast.error(
-          `Payment Failed: ${response.error?.description || "Transaction declined"}`
-        );
-      });
-      rzp.open();
-    } catch (error: unknown) {
-      const err = error as any;
-      toast.error(
-        err?.response?.data?.errorMessage || "Failed to initiate payment"
-      );
-      setIsSubmitting(false);
+    if (!chosenAddress) {
+      toast.error("Please select a shipping address");
+      return;
     }
+
+    await pay({
+      addressId: chosenAddress.id,
+      prefill: {
+        name: chosenAddress.name,
+        contact: chosenAddress.phone,
+        email: userEmail || undefined,
+      },
+    });
   };
 
   if (!cart) return null;
@@ -515,7 +442,7 @@ export default function Checkout() {
                 ? "Save address to continue"
                 : "Continue to payment"
             }
-            isSubmitting={isSubmitting}
+            isSubmitting={isPaying}
             onContinueToPayment={handleContinueToPayment}
             onPay={handleFinalPayment}
           />
