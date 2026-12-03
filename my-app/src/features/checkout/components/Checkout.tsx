@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { useCartStore } from "../store/cartStore";
+import { useCartStore } from "@/store/cartStore"
 import { useAuthStore } from "@/store/authStore";
-import { addressesApi } from "../api/addresses.api";
-import { ordersApi } from "../api/orders.api";
+import { addressesApi } from "@/api/addresses.api";
 import AddressForm from "@/features/addresses/components/AddressForm";
 import OrderSummary from "@/features/checkout/components/OrderSummary";
+import { usePayment } from "@/features/checkout/hooks/usePayment";
 import type { AddressRequest } from "@/types";
 import toast from "react-hot-toast";
 

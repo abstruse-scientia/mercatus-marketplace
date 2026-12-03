@@ -20,7 +20,7 @@ import ProductDetail from "./components/ProductDetail.tsx";
 import ProductsPage from "./components/ProductsPage.tsx";
 import Cart from "./components/Cart.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
-import Checkout from "./components/Checkout.tsx";
+import Checkout from "@/features/checkout/components/Checkout.tsx";
 import OrderConfirmation from "./components/OrderConfirmation.tsx";
 
 import Orders from "./components/Orders.tsx";
