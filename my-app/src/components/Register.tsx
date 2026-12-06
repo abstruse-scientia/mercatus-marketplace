@@ -6,7 +6,7 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import cameraPic from "../assets/images/camera-pic.jpg";
 import { useAuthStore } from "../store/authStore";
-import type { AxiosError } from "axios";
+import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -72,10 +72,10 @@ export default function Register() {
       toast.success("Successfully registered!");
       navigate("/home");
     } catch (err: unknown) {
-
-      const error = err as AxiosError<{message?: string}>;
-      const message = error.response?.data?.message ||
-          "Registration failed. Please try again.";
+      const message = getApiErrorMessage(
+        err,
+        "Registration failed. Please try again.",
+      );
       toast.error(message);
     }
   };
