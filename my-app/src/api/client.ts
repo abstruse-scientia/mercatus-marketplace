@@ -49,6 +49,8 @@ const processQueue = (
   failedQueue = [];
 };
 
+const AUTH_PASSTHROUGH_ENDPOINTS = ["/auth/login", "/auth/register"];
+
 // Response Interceptor: Handle 401 & Token Refresh
 apiClient.interceptors.response.use(
   (response) => response,
@@ -63,6 +65,14 @@ apiClient.interceptors.response.use(
       originalRequest &&
       !originalRequest._retry
     ) {
+      if (
+        AUTH_PASSTHROUGH_ENDPOINTS.some((endpoint) =>
+          originalRequest.url?.includes(endpoint),
+        )
+      ) {
+        return Promise.reject(error);
+      }
+
       // Prevent infinite loop on refresh failure
       if (originalRequest.url?.includes("/auth/refresh")) {
         useAuthStore.getState().logout();
