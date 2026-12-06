@@ -6,7 +6,7 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import cameraPic from "../assets/images/camera-pic.jpg";
 import { useAuthStore } from "../store/authStore";
-import type { AxiosError } from "axios";
+import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -32,9 +32,10 @@ export default function Login() {
       toast.success("Successfully logged in!");
       navigate(from, {replace: true});
     } catch (err: unknown) {
-      const error = err as AxiosError<{message?: string}>;
-      const message = error.response?.data?.message ||
-          "Failed to login. Please check your credentials.";
+      const message = getApiErrorMessage(
+        err,
+        "Failed to login. Please check your credentials.",
+      );
       toast.error(message);
     }
   };
