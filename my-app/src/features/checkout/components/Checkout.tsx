@@ -23,7 +23,7 @@ interface SavedAddress {
 type CheckoutStep = "shipping" | "payment";
 
 export default function Checkout() {
-  const { cart, isLoading: cartLoading } = useCartStore(); // load the whole cart context from the store, and boolean flag if the cart is loaded or not
+  const { cart, isLoading: cartLoading, hasFetched } = useCartStore(); // load the whole cart context from the store, and boolean flag if the cart is loaded or not
   const userEmail = useAuthStore((state) => state.user?.email);
   const navigate = useNavigate();
 
@@ -48,10 +48,10 @@ export default function Checkout() {
 
   // Redirect if cart is empty
   useEffect(() => {
-    if (!cartLoading && (!cart || cart.itemCount === 0)) {
+    if (hasFetched && !cartLoading && (!cart || cart.itemCount === 0)) {
       navigate("/cart");
     }
-  }, [cart, cartLoading, navigate]);
+  }, [hasFetched, cart, cartLoading, navigate]);
 
   // Load addresses from user's account
   useEffect(() => {
@@ -170,7 +170,7 @@ export default function Checkout() {
     });
   };
 
-  if (!cart) return null;
+  if (!hasFetched || !cart) return null;
 
   const selectedAddress =
     addresses.find((a) => a.id === selectedId) || addresses[0] || null;

@@ -12,6 +12,7 @@ type APIErrorResponse = {
 export interface CartState {
   cart: CartResponse | null;
   isLoading: boolean;
+  hasFetched: boolean;
   error: string | null;
 
   fetchCart: () => Promise<void>;
@@ -40,6 +41,7 @@ export const useCartStore = create<CartState>()(
     (set, get) => ({
       cart: null,
       isLoading: false,
+      hasFetched: false,
       error: null,
 
       fetchCart: async () => {
@@ -53,6 +55,8 @@ export const useCartStore = create<CartState>()(
             error: getErrorMessage(error, "Failed to fetch cart"),
             isLoading: false,
           });
+        } finally {
+          set({ hasFetched: true });
         }
       },
 

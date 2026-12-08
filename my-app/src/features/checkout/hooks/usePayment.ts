@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ordersApi } from "@/api/orders.api";
 import { useCartStore } from "@/store/cartStore";
+import type { PaymentResponse } from "@/types";
 import {
   loadRazorpayScript,
   type RazorpayOptions,
@@ -14,8 +15,26 @@ export interface PayParams {
   prefill: RazorpayPrefill;
 }
 
+interface PendingOrder {
+  orderId: number;
+  paymentInfo?: PaymentResponse;
+  addressId: number;
+  cartSignature: string;
+}
+
+const getCartSignature = () => {
+  const cart = useCartStore.getState().cart;
+  if (!cart) return "";
+  const itemsKey = [...cart.items]
+    .sort((a, b) => a.productId - b.productId)
+    .map((item) => `${item.productId}:${item.quantity}:${item.unitPrice}`)
+    .join("|");
+  return `${cart.subtotal}:${cart.itemCount}:${itemsKey}`;
+};
+
 export const usePayment = () => {
   const [isPaying, setIsPaying] = useState(false);
+  const pendingOrderRef = useRef<PendingOrder | null>(null);
   const navigate = useNavigate();
 
   const pay = async ({ addressId, prefill }: PayParams) => {
@@ -24,17 +43,41 @@ export const usePayment = () => {
     try {
       setIsPaying(true);
 
-      // 2. Place Order Skeleton
-      const orderReference = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-      const orderResponse = await ordersApi.placeOrder({
-        orderReference,
-        addressId,
-      });
+      const cartSignature = getCartSignature();
+      let pendingOrder = pendingOrderRef.current;
 
-      // 3. Initiate Razorpay Payment
-      const paymentInfo = await ordersApi.initiatePayment(
-        orderResponse.orderId
-      );
+      if (
+        pendingOrder &&
+        (pendingOrder.addressId !== addressId ||
+          pendingOrder.cartSignature !== cartSignature)
+      ) {
+        pendingOrderRef.current = null;
+        pendingOrder = null;
+      }
+
+      if (!pendingOrder) {
+        // 2. Place Order Skeleton
+        const orderReference = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+        const orderResponse = await ordersApi.placeOrder({
+          orderReference,
+          addressId,
+        });
+        pendingOrder = {
+          orderId: orderResponse.orderId,
+          addressId,
+          cartSignature,
+        };
+        pendingOrderRef.current = pendingOrder;
+      }
+
+      if (!pendingOrder.paymentInfo) {
+        // 3. Initiate Razorpay Payment
+        pendingOrder.paymentInfo = await ordersApi.initiatePayment(
+          pendingOrder.orderId
+        );
+      }
+
+      const { orderId: createdOrderId, paymentInfo } = pendingOrder;
 
       const isLoaded = await loadRazorpayScript();
       const RazorpayClient = window.Razorpay;
@@ -54,9 +97,10 @@ export const usePayment = () => {
         description: "Order Payment",
         order_id: paymentInfo.orderId,
         handler: async function () {
+          pendingOrderRef.current = null;
           toast.success("Payment Successful! Order Confirmed.");
           await useCartStore.getState().fetchCart();
-          navigate(`/orders/${orderResponse.orderId}`, { replace: true });
+          navigate(`/orders/${createdOrderId}`, { replace: true });
         },
         modal: {
           ondismiss: function () {
