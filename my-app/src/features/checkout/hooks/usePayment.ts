@@ -1,7 +1,9 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import toast from "react-hot-toast";
 import { ordersApi } from "@/api/orders.api";
+import { useAuthStore } from "@/store/authStore";
 import { useCartStore } from "@/store/cartStore";
 import type { PaymentResponse } from "@/types";
 import {
@@ -20,7 +22,76 @@ interface PendingOrder {
   paymentInfo?: PaymentResponse;
   addressId: number;
   cartSignature: string;
+  createdAt: number;
 }
+
+const PENDING_ORDER_KEY = "pendingOrder";
+const PENDING_ORDER_TTL_MS = 8 * 60 * 1000;
+
+const loadPendingOrder = (): PendingOrder | null => {
+  try {
+    const raw = sessionStorage.getItem(PENDING_ORDER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingOrder>;
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      typeof parsed.orderId !== "number" ||
+      typeof parsed.addressId !== "number" ||
+      typeof parsed.cartSignature !== "string" ||
+      typeof parsed.createdAt !== "number" ||
+      !Number.isFinite(parsed.createdAt)
+    ) {
+      sessionStorage.removeItem(PENDING_ORDER_KEY);
+      return null;
+    }
+    return parsed as PendingOrder;
+  } catch {
+    try {
+      sessionStorage.removeItem(PENDING_ORDER_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+    return null;
+  }
+};
+
+const savePendingOrder = (order: PendingOrder) => {
+  try {
+    sessionStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(order));
+  } catch {
+    // Ignore storage write errors
+  }
+};
+
+const clearPendingOrder = () => {
+  try {
+    sessionStorage.removeItem(PENDING_ORDER_KEY);
+  } catch {
+    // Ignore storage remove errors
+  }
+};
+
+const isApiError = (error: unknown): boolean => {
+  if (axios.isAxiosError(error)) {
+    return Boolean(error.response);
+  }
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error &&
+    Boolean((error as { response?: unknown }).response)
+  );
+};
+
+useAuthStore.subscribe((state, prevState) => {
+  if (
+    (prevState.isAuthenticated && !state.isAuthenticated) ||
+    (prevState.jwtToken !== null && state.jwtToken === null)
+  ) {
+    clearPendingOrder();
+  }
+});
 
 const getCartSignature = () => {
   const cart = useCartStore.getState().cart;
@@ -32,11 +103,73 @@ const getCartSignature = () => {
   return `${cart.subtotal}:${cart.itemCount}:${itemsKey}`;
 };
 
+const createPendingOrder = async (
+  addressId: number,
+  cartSignature: string,
+): Promise<PendingOrder & { paymentInfo: PaymentResponse }> => {
+  // 2. Place Order Skeleton
+  const orderReference = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+  const orderResponse = await ordersApi.placeOrder({
+    orderReference,
+    addressId,
+  });
+  const newOrder: PendingOrder = {
+    orderId: orderResponse.orderId,
+    addressId,
+    cartSignature,
+    createdAt: Date.now(),
+  };
+  savePendingOrder(newOrder);
+
+  // 3. Initiate Razorpay Payment
+  const paymentInfo = await ordersApi.initiatePayment(newOrder.orderId);
+  const readyOrder = { ...newOrder, paymentInfo };
+  savePendingOrder(readyOrder);
+  return readyOrder;
+};
+
+const resolvePendingOrder = async (
+  addressId: number,
+  cartSignature: string,
+): Promise<PendingOrder & { paymentInfo: PaymentResponse }> => {
+  const stored = loadPendingOrder();
+
+  if (
+    stored &&
+    (stored.addressId !== addressId ||
+      stored.cartSignature !== cartSignature ||
+      Date.now() - stored.createdAt > PENDING_ORDER_TTL_MS)
+  ) {
+    clearPendingOrder();
+  } else if (stored) {
+    if (stored.paymentInfo) {
+      return { ...stored, paymentInfo: stored.paymentInfo };
+    }
+    try {
+      const paymentInfo = await ordersApi.initiatePayment(stored.orderId);
+      const readyOrder = { ...stored, paymentInfo };
+      savePendingOrder(readyOrder);
+      return readyOrder;
+    } catch (error: unknown) {
+      if (!isApiError(error)) {
+        throw error;
+      }
+      clearPendingOrder();
+    }
+  }
+
+  return createPendingOrder(addressId, cartSignature);
+};
+
+
+//Written in order to better understand how to read code base 
 export const usePayment = () => {
+
+  // what the export holds
   const [isPaying, setIsPaying] = useState(false);
-  const pendingOrderRef = useRef<PendingOrder | null>(null);
   const navigate = useNavigate();
 
+  // what it accepts
   const pay = async ({ addressId, prefill }: PayParams) => {
     if (isPaying) return;
 
@@ -44,40 +177,8 @@ export const usePayment = () => {
       setIsPaying(true);
 
       const cartSignature = getCartSignature();
-      let pendingOrder = pendingOrderRef.current;
-
-      if (
-        pendingOrder &&
-        (pendingOrder.addressId !== addressId ||
-          pendingOrder.cartSignature !== cartSignature)
-      ) {
-        pendingOrderRef.current = null;
-        pendingOrder = null;
-      }
-
-      if (!pendingOrder) {
-        // 2. Place Order Skeleton
-        const orderReference = `ORD-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-        const orderResponse = await ordersApi.placeOrder({
-          orderReference,
-          addressId,
-        });
-        pendingOrder = {
-          orderId: orderResponse.orderId,
-          addressId,
-          cartSignature,
-        };
-        pendingOrderRef.current = pendingOrder;
-      }
-
-      if (!pendingOrder.paymentInfo) {
-        // 3. Initiate Razorpay Payment
-        pendingOrder.paymentInfo = await ordersApi.initiatePayment(
-          pendingOrder.orderId
-        );
-      }
-
-      const { orderId: createdOrderId, paymentInfo } = pendingOrder;
+      const { orderId: createdOrderId, paymentInfo } =
+        await resolvePendingOrder(addressId, cartSignature);
 
       const isLoaded = await loadRazorpayScript();
       const RazorpayClient = window.Razorpay;
@@ -97,7 +198,7 @@ export const usePayment = () => {
         description: "Order Payment",
         order_id: paymentInfo.orderId,
         handler: async function () {
-          pendingOrderRef.current = null;
+          clearPendingOrder();
           toast.success("Payment Successful! Order Confirmed.");
           await useCartStore.getState().fetchCart();
           navigate(`/orders/${createdOrderId}`, { replace: true });
@@ -137,5 +238,6 @@ export const usePayment = () => {
     }
   };
 
+  // what it exposes
   return { pay, isPaying };
 };
