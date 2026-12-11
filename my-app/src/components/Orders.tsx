@@ -3,16 +3,18 @@ import { Link } from "react-router-dom";
 import { ordersApi } from "../api/orders.api";
 import type { OrderSummary } from "../types";
 import toast from "react-hot-toast";
-import { ChevronDown, ChevronUp, Package, CheckCircle, Truck, XCircle, AlertTriangle, Loader2 } from "lucide-react";
+import { Package, AlertTriangle, Loader2 } from "lucide-react";
+import { Button } from "./ui/button";
+import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 
 export default function Orders() {
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [totalElements, setTotalElements] = useState(0);
   const [activeTab, setActiveTab] = useState<"ALL" | "CONFIRMED" | "CANCELLED">("ALL");
-  const [expandedOrderId, setExpandedOrderId] = useState<number | null>(null);
   const [orderToCancel, setOrderToCancel] = useState<OrderSummary | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
 
@@ -24,8 +26,8 @@ export default function Orders() {
       toast.success("Order cancelled successfully");
       setOrderToCancel(null);
       await fetchOrders(page, activeTab);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.errorMessage || "Failed to cancel order");
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, "Failed to cancel order"));
     } finally {
       setIsCancelling(false);
     }
@@ -33,14 +35,17 @@ export default function Orders() {
 
   const fetchOrders = async (pageNumber: number, status: string) => {
     setIsLoading(true);
+    setLoadError(null);
     try {
       const statusParam = status === "ALL" ? undefined : status;
       const response = await ordersApi.getOrders({ page: pageNumber, size: 10, status: statusParam });
       setOrders(response.content);
       setTotalPages(response.totalPages);
       setTotalElements(response.totalElements);
-    } catch {
-      toast.error("Failed to load orders history.");
+    } catch (err: unknown) {
+      const message = getApiErrorMessage(err, "Failed to load orders history.");
+      setLoadError(message);
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
