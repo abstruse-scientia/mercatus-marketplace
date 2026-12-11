@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 import type { AddressRequest } from "@/types";
 import toast from "react-hot-toast";
+import { Loader2 } from "lucide-react";
 
 interface SavedAddress {
   id: number;
@@ -200,22 +201,9 @@ export default function Checkout() {
 
   if (!hasFetched || cartLoading || addressesLoading) {
     return (
-      <div className="w-full bg-background text-foreground min-h-[calc(100vh-3.5rem)]">
-        <div className="w-full px-4 md:px-6 py-4 sm:py-5 space-y-6">
-          <div className="h-4 w-44 bg-muted/30 rounded-none animate-pulse" />
-          <div className="flex flex-col min-[960px]:flex-row gap-8 xl:gap-12 items-start">
-            <div className="flex-1 min-w-0 w-full space-y-4">
-              <div className="h-6 w-40 bg-muted/30 rounded-none animate-pulse" />
-              <div className="h-32 w-full bg-muted/30 rounded-none animate-pulse" />
-              <div className="h-24 w-full bg-muted/30 rounded-none animate-pulse" />
-            </div>
-            <div className="w-full min-[960px]:w-[400px] shrink-0 space-y-4 border border-border p-6">
-              <div className="h-5 w-32 bg-muted/30 rounded-none animate-pulse" />
-              <div className="h-20 w-full bg-muted/30 rounded-none animate-pulse" />
-              <div className="h-10 w-full bg-muted/30 rounded-none animate-pulse" />
-            </div>
-          </div>
-        </div>
+      <div className="w-full bg-background text-foreground min-h-[calc(100vh-3.5rem)] flex flex-col items-center justify-center gap-3">
+        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+        <p className="text-sm text-muted-foreground">Loading your checkout…</p>
       </div>
     );
   }
