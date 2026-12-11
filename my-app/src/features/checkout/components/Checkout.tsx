@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useCartStore } from "@/store/cartStore"
 import { useAuthStore } from "@/store/authStore";
@@ -6,6 +6,8 @@ import { addressesApi } from "@/api/addresses.api";
 import AddressForm from "@/features/addresses/components/AddressForm";
 import OrderSummary from "@/features/checkout/components/OrderSummary";
 import { usePayment } from "@/features/checkout/hooks/usePayment";
+import { Button } from "@/components/ui/button";
+import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 import type { AddressRequest } from "@/types";
 import toast from "react-hot-toast";
 
@@ -23,7 +25,13 @@ interface SavedAddress {
 type CheckoutStep = "shipping" | "payment";
 
 export default function Checkout() {
-  const { cart, isLoading: cartLoading, hasFetched } = useCartStore(); // load the whole cart context from the store, and boolean flag if the cart is loaded or not
+  const {
+    cart,
+    isLoading: cartLoading,
+    hasFetched,
+    error: cartError,
+    fetchCart,
+  } = useCartStore(); // load the whole cart context from the store, and boolean flag if the cart is loaded or not
   const userEmail = useAuthStore((state) => state.user?.email);
   const navigate = useNavigate();
 
@@ -36,6 +44,8 @@ export default function Checkout() {
 
   // Address array (of SavedAddress type) any new address will become part of this address array
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
+  const [addressesLoading, setAddressesLoading] = useState(true);
+  const [addressesError, setAddressesError] = useState<string | null>(null);
 
   // dont know which Id it is for.
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -48,45 +58,58 @@ export default function Checkout() {
 
   // Redirect if cart is empty
   useEffect(() => {
-    if (hasFetched && !cartLoading && (!cart || cart.itemCount === 0)) {
+    if (
+      hasFetched &&
+      !cartLoading &&
+      !cartError &&
+      (!cart || cart.itemCount === 0)
+    ) {
       navigate("/cart");
     }
-  }, [hasFetched, cart, cartLoading, navigate]);
+  }, [hasFetched, cart, cartLoading, cartError, navigate]);
 
   // Load addresses from user's account
-  useEffect(() => {
-    const fetchAddress = async () => {
-      try {
-        const addrList = await addressesApi.getAddresses();
-        if (addrList && addrList.length > 0) {
-          const mapped: SavedAddress[] = addrList.map((a) => ({
-            id: a.addressId,
-            name: a.fullName,
-            line: `${a.flatHouse}${a.area && a.area !== "N/A" ? `, ${a.area}` : ""}`,
-            city: a.city,
-            state: a.state,
-            zip: a.pincode,
-            phone: a.mobileNumber,
-            isDefault: a.isDefault,
-          }));
-          setAddresses(mapped);
-          const defaultAddr = mapped.find((a) => a.isDefault) || mapped[0];
-          setSelectedId(defaultAddr.id);
-          setShowNewAddressForm(false);
-        } else {
-          // If user has no saved addresses, skip card view and open on form
-          setAddresses([]);
-          setSelectedId(null);
-          setShowNewAddressForm(true);
-        }
-      } catch {
+  const fetchAddress = useCallback(async () => {
+    setAddressesLoading(true);
+    setAddressesError(null);
+    try {
+      const addrList = await addressesApi.getAddresses();
+      if (addrList && addrList.length > 0) {
+        const mapped: SavedAddress[] = addrList.map((a) => ({
+          id: a.addressId,
+          name: a.fullName,
+          line: `${a.flatHouse}${a.area && a.area !== "N/A" ? `, ${a.area}` : ""}`,
+          city: a.city,
+          state: a.state,
+          zip: a.pincode,
+          phone: a.mobileNumber,
+          isDefault: a.isDefault,
+        }));
+        setAddresses(mapped);
+        const defaultAddr = mapped.find((a) => a.isDefault) || mapped[0];
+        setSelectedId(defaultAddr.id);
+        setShowNewAddressForm(false);
+      } else {
+        // If user has no saved addresses, skip card view and open on form
         setAddresses([]);
         setSelectedId(null);
         setShowNewAddressForm(true);
       }
-    };
-    fetchAddress();
+    } catch (error: unknown) {
+      const message = getApiErrorMessage(error, "Couldn't load addresses");
+      setAddresses([]);
+      setSelectedId(null);
+      setShowNewAddressForm(false);
+      setAddressesError(message);
+      toast.error(message);
+    } finally {
+      setAddressesLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchAddress();
+  }, [fetchAddress]);
 
   const handleSaveNewAddress = async (data: AddressRequest) => {
     if (isSavingAddress) return;
@@ -136,11 +159,16 @@ export default function Checkout() {
   };
 
   const handleContinueToPayment = () => {
-    if (showNewAddressForm || isSavingAddress) {
+    if (
+      addressesLoading ||
+      addressesError ||
+      showNewAddressForm ||
+      isSavingAddress
+    ) {
       return;
     }
 
-    if (!selectedId && addresses.length > 0) {
+    if (!selectedId) {
       toast.error("Please select a delivery address");
       return;
     }
@@ -170,7 +198,49 @@ export default function Checkout() {
     });
   };
 
-  if (!hasFetched || !cart) return null;
+  if (!hasFetched || cartLoading || addressesLoading) {
+    return (
+      <div className="w-full bg-background text-foreground min-h-[calc(100vh-3.5rem)]">
+        <div className="w-full px-4 md:px-6 py-4 sm:py-5 space-y-6">
+          <div className="h-4 w-44 bg-muted/30 rounded-none animate-pulse" />
+          <div className="flex flex-col min-[960px]:flex-row gap-8 xl:gap-12 items-start">
+            <div className="flex-1 min-w-0 w-full space-y-4">
+              <div className="h-6 w-40 bg-muted/30 rounded-none animate-pulse" />
+              <div className="h-32 w-full bg-muted/30 rounded-none animate-pulse" />
+              <div className="h-24 w-full bg-muted/30 rounded-none animate-pulse" />
+            </div>
+            <div className="w-full min-[960px]:w-[400px] shrink-0 space-y-4 border border-border p-6">
+              <div className="h-5 w-32 bg-muted/30 rounded-none animate-pulse" />
+              <div className="h-20 w-full bg-muted/30 rounded-none animate-pulse" />
+              <div className="h-10 w-full bg-muted/30 rounded-none animate-pulse" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (cartError && !cart) {
+    return (
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-background text-foreground">
+        <div className="w-full px-4 md:px-6 py-16 sm:py-24 text-center space-y-4">
+          <p className="text-sm font-medium text-destructive">{cartError}</p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              void fetchCart();
+            }}
+            className="rounded-none"
+          >
+            Retry
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!cart) return null;
 
   const selectedAddress =
     addresses.find((a) => a.id === selectedId) || addresses[0] || null;
@@ -236,8 +306,26 @@ export default function Checkout() {
                   )}
                 </div>
 
+                {/* Inline Address Load Error */}
+                {addressesError && (
+                  <div className="border border-destructive/30 bg-destructive/10 p-5 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <p className="text-xs font-medium text-destructive">
+                      Couldn&apos;t load addresses
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={fetchAddress}
+                      className="rounded-none self-start sm:self-auto"
+                    >
+                      Retry
+                    </Button>
+                  </div>
+                )}
+
                 {/* Default View: show only selected address as bordered card */}
-                {!showNewAddressForm && addresses.length > 0 && !isAddressListExpanded && (
+                {!addressesError && !showNewAddressForm && addresses.length > 0 && !isAddressListExpanded && (
                   <div className="border border-neutral-300 dark:border-neutral-700 p-5 rounded-none space-y-2.5">
                     <div className="flex items-center gap-2.5">
                       <span className="font-semibold text-xs sm:text-sm text-foreground">
@@ -436,7 +524,13 @@ export default function Checkout() {
             items={cart.items}
             subtotal={cart.subtotal}
             currentStep={currentStep}
-            isContinueDisabled={showNewAddressForm || isSavingAddress}
+            isContinueDisabled={
+              addressesLoading ||
+              Boolean(addressesError) ||
+              showNewAddressForm ||
+              isSavingAddress ||
+              !selectedId
+            }
             continueLabel={
               showNewAddressForm
                 ? "Save address to continue"
