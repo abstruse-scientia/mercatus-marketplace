@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
+import axios from "axios";
 import { ordersApi } from "../api/orders.api";
 import type { OrderResponse } from "../types";
 import toast from "react-hot-toast";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle, Loader2, Package } from "lucide-react";
+import { Button } from "./ui/button";
+import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 
 export default function OrderConfirmation() {
   const { orderId } = useParams();
@@ -11,8 +14,11 @@ export default function OrderConfirmation() {
 
   const [order, setOrder] = useState<OrderResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const mountedRef = useRef(true);
+  const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleCancelOrder = async () => {
     if (!orderId) return;
@@ -33,43 +39,88 @@ export default function OrderConfirmation() {
   const address = order?.addressSnapshot || null;
 
   useEffect(() => {
-    let isMounted = true;
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-        const fetchedOrder = await ordersApi.getOrderById(Number(orderId));
-        if (!isMounted) return;
-        setOrder(fetchedOrder);
-        // If still CREATED right after checkout, retry once after 1.5s to catch webhook update
-        if (fetchedOrder.orderStatus === "CREATED") {
-          setTimeout(async () => {
-            if (!isMounted) return;
-            try {
-              const refreshed = await ordersApi.getOrderById(Number(orderId));
-              if (isMounted) setOrder(refreshed);
-            } catch {}
-          }, 1500);
-        }
-      } catch {
-        toast.error("Order not found");
-        navigate("/orders");
-      } finally {
-        if (isMounted) setIsLoading(false);
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (retryTimeoutRef.current) {
+        clearTimeout(retryTimeoutRef.current);
       }
     };
-    fetchData();
-    return () => {
-      isMounted = false;
-    };
+  }, []);
+
+  const fetchOrder = useCallback(async () => {
+    const numericOrderId = Number(orderId);
+    if (!orderId || orderId.trim() === "" || !Number.isFinite(numericOrderId)) {
+      navigate("/orders");
+      return;
+    }
+
+    if (retryTimeoutRef.current) {
+      clearTimeout(retryTimeoutRef.current);
+      retryTimeoutRef.current = null;
+    }
+
+    try {
+      setIsLoading(true);
+      setLoadError(null);
+      const fetchedOrder = await ordersApi.getOrderById(numericOrderId);
+      if (!mountedRef.current) return;
+      setOrder(fetchedOrder);
+      // If still CREATED right after checkout, retry once after 1.5s to catch webhook update
+      if (fetchedOrder.orderStatus === "CREATED") {
+        retryTimeoutRef.current = setTimeout(async () => {
+          if (!mountedRef.current) return;
+          try {
+            const refreshed = await ordersApi.getOrderById(numericOrderId);
+            if (mountedRef.current) setOrder(refreshed);
+          } catch {}
+        }, 1500);
+      }
+    } catch (err: unknown) {
+      if (!mountedRef.current) return;
+      if (axios.isAxiosError(err) && err.response?.status === 404) {
+        toast.error("Order not found");
+        navigate("/orders");
+        return;
+      }
+      setLoadError(getApiErrorMessage(err, "Failed to load order details"));
+    } finally {
+      if (mountedRef.current) setIsLoading(false);
+    }
   }, [orderId, navigate]);
 
+  useEffect(() => {
+    void fetchOrder();
+  }, [fetchOrder]);
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center pt-24 pb-20">
+      <div className="min-h-[calc(100vh-3.5rem)] bg-background text-foreground flex items-center justify-center py-20">
         <div className="animate-pulse space-y-4 text-center">
-          <div className="h-8 w-64 bg-muted/30 rounded mx-auto"></div>
-          <div className="h-4 w-48 bg-muted/30 rounded mx-auto"></div>
+          <div className="h-8 w-64 bg-muted/30 rounded-none mx-auto"></div>
+          <div className="h-4 w-48 bg-muted/30 rounded-none mx-auto"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-[calc(100vh-3.5rem)] bg-background text-foreground flex items-center justify-center px-4 py-20">
+        <div className="max-w-md w-full text-center space-y-4">
+          <div className="bg-destructive/10 text-destructive p-4 border border-destructive/20 rounded-none text-xs font-medium">
+            {loadError}
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              void fetchOrder();
+            }}
+            className="rounded-none"
+          >
+            Retry
+          </Button>
         </div>
       </div>
     );
