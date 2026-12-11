@@ -199,9 +199,14 @@ export const usePayment = () => {
         order_id: paymentInfo.orderId,
         handler: async function () {
           clearPendingOrder();
+          useCartStore.setState({ cart: null, hasFetched: false });
           toast.success("Payment Successful! Order Confirmed.");
-          await useCartStore.getState().fetchCart();
           navigate(`/orders/${createdOrderId}`, { replace: true });
+          try {
+            await useCartStore.getState().fetchCart();
+          } catch {
+            // Ignore background cart refresh errors
+          }
         },
         modal: {
           ondismiss: function () {
