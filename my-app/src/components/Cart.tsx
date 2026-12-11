@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
+import toast from "react-hot-toast";
 import { useCartStore } from "../store/cartStore";
-import { Minus, Plus, X } from "lucide-react";
 import { Button } from "./ui/button";
+import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 
 export default function Cart() {
   const {
@@ -45,7 +47,27 @@ export default function Cart() {
     );
   }
 
-  const items = cart?.items || [];
+  if (error && !cart) {
+    return (
+      <div className="w-full min-h-[calc(100vh-3.5rem)] bg-background text-foreground">
+        <div className="w-full px-4 md:px-6 py-16 sm:py-24 max-w-md mx-auto text-center space-y-4">
+          <div className="bg-destructive/10 text-destructive p-4 border border-destructive/20 rounded-none text-xs font-medium">
+            {error}
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              void fetchCart();
+            }}
+            className="rounded-none"
+          >
+            Retry
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
