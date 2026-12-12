@@ -1,5 +1,6 @@
 package com.scientia.mercatus.controller;
 
+import com.scientia.mercatus.dto.Auth.ChangePasswordRequestDto;
 import com.scientia.mercatus.dto.Auth.ForgotPasswordRequestDto;
 import com.scientia.mercatus.dto.Auth.ResetPasswordContextDto;
 import com.scientia.mercatus.security.SpringSecurityAuthContext;
@@ -19,9 +20,9 @@ public class UserController {
     private final SpringSecurityAuthContext springSecurityAuthContext;
 
     @PostMapping("/change-password")
-    public ResponseEntity<?> changePassword(@RequestParam String newPassword) {
+    public ResponseEntity<?> changePassword(@Valid @RequestBody ChangePasswordRequestDto request) {
         Long id = springSecurityAuthContext.getCurrentUserId();
-        userManagementService.updateUserPassword(id, newPassword);
+        userManagementService.updateUserPassword(id, request.currentPassword(), request.newPassword());
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 

@@ -18,7 +18,7 @@ public interface IUserManagementService {
     
     void deleteUser(Long userId);
     
-    void updateUserPassword(Long userId, String newPassword);
+    void updateUserPassword(Long userId, String currentPassword, String newPassword);
 
     void forgotUserPassword(String email);
 
