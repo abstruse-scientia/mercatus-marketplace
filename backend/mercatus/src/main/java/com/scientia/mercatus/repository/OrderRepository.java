@@ -41,7 +41,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
 
     @Query("""
-        select o from Order o where o.id = :userId and o.status = :status
+        select o from Order o where o.user.userId = :userId and o.status = :status
     """)
     Page<Order> findByUserIdAndStatus(@Param("userId") Long userId, @Param("status") OrderStatus status, Pageable pageable);
 
