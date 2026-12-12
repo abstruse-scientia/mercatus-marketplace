@@ -5,6 +5,11 @@ export interface ResetPasswordRequest {
   newPassword: string;
 }
 
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export const userApi = {
   forgotPassword: async (email: string) => {
     const response = await apiClient.post("/user/forgot-password", { email });
@@ -16,10 +21,8 @@ export const userApi = {
     return response.data;
   },
 
-  changePassword: async (newPassword: string) => {
-    const response = await apiClient.post("/user/change-password", null, {
-      params: { newPassword },
-    });
+  changePassword: async (request: ChangePasswordRequest) => {
+    const response = await apiClient.post("/user/change-password", request);
     return response.data;
   },
 };
