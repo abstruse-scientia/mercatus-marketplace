@@ -149,9 +149,13 @@ public class UserManagementServiceImpl implements IUserManagementService {
 
     @Override
     @Transactional
-    public void updateUserPassword(Long userId, String newPassword) {
+    public void updateUserPassword(Long userId, String currentPassword, String newPassword) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+
+        if (currentPassword == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BusinessException(ErrorEnum.INVALID_PASSWORD);
+        }
 
         log.info("Updating password for user: {}", userId);
         user.setPasswordHash(passwordEncoder.encode(newPassword));

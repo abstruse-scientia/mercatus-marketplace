@@ -30,6 +30,7 @@ public enum ErrorEnum {
     RESERVATION_EXPIRED(HttpStatus.BAD_REQUEST, "RES_400_01", "Reservation expired"),
     INVALID_PAYMENT(HttpStatus.BAD_REQUEST, "PAY_400_02", "Invalid payment"),
     INVALID_RESERVATION(HttpStatus.BAD_REQUEST, "RES_400_02", "Invalid reservation"),
+    INVALID_PASSWORD(HttpStatus.BAD_REQUEST, "USR_400_01", "Current password is incorrect"),
 
     //Related to HttpStatus code 409: Business Conflict
     CATEGORY_OR_SLUG_EXISTS(HttpStatus.CONFLICT, "CTG_409_01", "Category or slug already exists"),
