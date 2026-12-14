@@ -125,23 +125,8 @@ public class PaymentServiceImpl implements IPaymentService {
     @Override
     public void markPaymentFailed(PaymentProvider provider, String providerOrderId,
                                   String providerPaymentId) {
-
-        Payment payment = findLatestPaymentRow(provider, providerOrderId);
-        if (payment.getStatus() == PaymentStatus.FAILED) {
-            return;
-        }
-        if (payment.getStatus() == PaymentStatus.SUCCESS) {
-            return; //ignore later failure
-        }
-        //persist failure tx1
-        String orderReference = paymentPersistenceService.persistPaymentFailure(
-                provider,
-                providerOrderId,
-                providerPaymentId
-        );
-        //order transition tx2
-        paymentResultHandler.handlePaymentFailure(orderReference);
-
+        log.warn("Payment attempt failed: provider={}, providerOrderId={}, providerPaymentId={}",
+                provider, providerOrderId, providerPaymentId);
     }
 
     private Payment findLatestPaymentRow(PaymentProvider provider, String providerOrderId) {
