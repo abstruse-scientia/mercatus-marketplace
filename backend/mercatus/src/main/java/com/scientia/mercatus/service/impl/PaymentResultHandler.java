@@ -51,44 +51,45 @@ public class PaymentResultHandler {
             inventoryService.confirmReservation(orderItem.getReservationKey());
         }
 
-        // Clear cart for the user upon payment success
+        order.setStatus(OrderStatus.CONFIRMED);
+        order.setOrderPaymentStatus(OrderPaymentStatus.SUCCESS);
+        emailPublisher.publishEmail(payloadCreation.forOrderConfirmation(order));
+
+        // Clear cart for the user upon payment success (runs last because deleteByCart clears the persistence context)
         if (order.getUser() != null) {
             Cart userCart = cartRepository.findByUser(order.getUser());
             if (userCart != null) {
                 cartItemsRepository.deleteByCart(userCart);
             }
         }
-
-        order.setStatus(OrderStatus.CONFIRMED);
-        emailPublisher.publishEmail(payloadCreation.forOrderConfirmation(order));
-        order.setOrderPaymentStatus(OrderPaymentStatus.SUCCESS);
     }
 
-    @Transactional
-    public void handlePaymentFailure(String orderReference) {
-
-        Order order = findOrderForUpdate(orderReference);
-
-        //idempotency
-        if (order.getOrderPaymentStatus() == OrderPaymentStatus.FAILED &&
-                order.getStatus() == OrderStatus.CANCELLED) {
-            return;
-        }
-
-
-        //critical guard - user already cancelled
-        if (order.getStatus() == OrderStatus.CANCELLED &&
-                order.getOrderPaymentStatus() ==  OrderPaymentStatus.PENDING) {
-            return;
-        }
-
-        for (OrderItem orderItem : order.getOrderItems()) {
-            inventoryService.releaseReservation(orderItem.getReservationKey());
-        }
-
-        order.setStatus(OrderStatus.CANCELLED);
-        order.setOrderPaymentStatus(OrderPaymentStatus.FAILED);
-    }
+    // Disabled: failed payment attempts no longer cancel the order or release stock, so users can retry on the same order.
+    // @Transactional
+    // public void handlePaymentFailure(String orderReference) {
+    //
+    //     Order order = findOrderForUpdate(orderReference);
+    //
+    //     //idempotency
+    //     if (order.getOrderPaymentStatus() == OrderPaymentStatus.FAILED &&
+    //             order.getStatus() == OrderStatus.CANCELLED) {
+    //         return;
+    //     }
+    //
+    //
+    //     //critical guard - user already cancelled
+    //     if (order.getStatus() == OrderStatus.CANCELLED &&
+    //             order.getOrderPaymentStatus() ==  OrderPaymentStatus.PENDING) {
+    //         return;
+    //     }
+    //
+    //     for (OrderItem orderItem : order.getOrderItems()) {
+    //         inventoryService.releaseReservation(orderItem.getReservationKey());
+    //     }
+    //
+    //     order.setStatus(OrderStatus.CANCELLED);
+    //     order.setOrderPaymentStatus(OrderPaymentStatus.FAILED);
+    // }
 
 
     private Order findOrderForUpdate(String orderReference) {
