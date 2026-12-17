@@ -4,7 +4,7 @@ import axios from "axios";
 import { ordersApi } from "../api/orders.api";
 import type { OrderResponse } from "../types";
 import toast from "react-hot-toast";
-import { AlertTriangle, Loader2, Package } from "lucide-react";
+import { AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 

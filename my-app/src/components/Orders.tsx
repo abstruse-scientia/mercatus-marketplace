@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ordersApi } from "../api/orders.api";
 import type { OrderSummary } from "../types";
 import toast from "react-hot-toast";
-import { Package, AlertTriangle, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Package, CheckCircle, Truck, XCircle, AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 
@@ -15,6 +15,7 @@ export default function Orders() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalElements, setTotalElements] = useState(0);
   const [activeTab, setActiveTab] = useState<"ALL" | "CONFIRMED" | "CANCELLED">("ALL");
+  const [expandedOrderId, setExpandedOrderId] = useState<number | null>(null);
   const [orderToCancel, setOrderToCancel] = useState<OrderSummary | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
 
@@ -136,6 +137,19 @@ export default function Orders() {
                   {[...Array(3)].map((_, i) => (
                     <div key={i} className="animate-pulse h-20 bg-muted/30 rounded-xl"></div>
                   ))}
+               </div>
+            ) : loadError ? (
+               <div className="text-center py-20 px-6 space-y-4">
+                 <p className="text-sm font-medium text-destructive">{loadError}</p>
+                 <Button
+                   type="button"
+                   variant="outline"
+                   onClick={() => {
+                     void fetchOrders(page, activeTab);
+                   }}
+                 >
+                   Retry
+                 </Button>
                </div>
             ) : orders.length === 0 ? (
                <div className="text-center py-20">
