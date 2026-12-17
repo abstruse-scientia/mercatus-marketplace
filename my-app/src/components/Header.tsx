@@ -7,7 +7,7 @@ import {
   useSearchParams,
   createSearchParams,
 } from "react-router-dom";
-import { ShoppingCart, User, Box, Sun, Moon, Search, Menu } from "lucide-react";
+import { ShoppingCart, User, Sun, Moon, Search, Menu } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
 import { useCartStore } from "../store/cartStore";
 import {
@@ -101,11 +101,8 @@ export default function Header() {
       <div className="mx-auto flex h-14 w-full items-center justify-between px-4 md:grid md:grid-cols-[1fr_auto_1fr]   md:px-6">
         {/* Left: Brand & Mobile Menu */}
         <div className="flex min-w-0 items-center gap-2">
-          <Link to={isAdminRoute ? "/admin" : "/home"} className="flex shrink-0 items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded border border-border">
-              <Box className="h-4 w-4" />
-            </span>
-            <span className="text-[15px] font-semibold tracking-tight">
+          <Link to={isAdminRoute ? "/admin" : "/home"} className="flex shrink-0 items-center">
+            <span className="text-base font-semibold tracking-tight text-foreground hover:opacity-80 transition-opacity">
               Mercatus
             </span>
           </Link>
@@ -301,11 +298,8 @@ export default function Header() {
                 <div className="flex flex-col">
                   {/* Mobile Drawer Header */}
                   <SheetHeader className="p-4 border-b border-border text-left">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-7 w-7 items-center justify-center rounded border border-border">
-                        <Box className="h-4 w-4" />
-                      </span>
-                      <SheetTitle className="text-base font-semibold tracking-tight">
+                    <div className="flex items-center">
+                      <SheetTitle className="text-base font-semibold tracking-tight text-foreground">
                         Mercatus
                       </SheetTitle>
                     </div>

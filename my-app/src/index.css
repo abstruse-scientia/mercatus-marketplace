@@ -8,7 +8,7 @@
 :root {
   --background: #ffffff;
   --foreground: #0a0a0a;
-  --border: #d4d4d4;
+  --border: #dfd9d9;
   --accent: #f4f4f5;
   --muted: rgba(0, 0, 0, 0.1);
 
@@ -83,6 +83,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --font-belleza: "Belleza", sans-serif;
 }
 
 /* -------------------------------
