@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { useCartStore } from "../store/cartStore";
 import { Button } from "./ui/button";
@@ -19,6 +19,24 @@ export default function Cart() {
   useEffect(() => {
     fetchCart();
   }, [fetchCart]);
+
+  const items = cart?.items || [];
+
+  const handleQuantityChange = async (productId: number, quantity: number) => {
+    try {
+      await updateQuantity(productId, quantity);
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, "Failed to update quantity"));
+    }
+  };
+
+  const handleRemoveItem = async (productId: number) => {
+    try {
+      await removeItem(productId);
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, "Failed to remove item"));
+    }
+  };
 
   if (isLoading && !cart) {
     return (
@@ -140,7 +158,9 @@ export default function Cart() {
                   </span>
                   <div className="flex items-center gap-3 sm:gap-4">
                     <button
-                      onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                      onClick={() => {
+                        void handleQuantityChange(item.productId, item.quantity - 1);
+                      }}
                       disabled={item.quantity <= 1 || isLoading}
                       className="w-7 h-7 flex items-center justify-center border border-foreground/20 rounded-full hover:border-foreground transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                     >
@@ -148,7 +168,9 @@ export default function Cart() {
                     </button>
                     <span className="w-5 text-center font-medium text-[15px]">{item.quantity}</span>
                     <button
-                      onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                      onClick={() => {
+                        void handleQuantityChange(item.productId, item.quantity + 1);
+                      }}
                       disabled={isLoading}
                       className="w-7 h-7 flex items-center justify-center border border-foreground/20 rounded-full hover:border-foreground transition-colors disabled:opacity-30"
                     >
@@ -161,7 +183,9 @@ export default function Cart() {
 
               {/* Delete Button (Absolute Top Right Corner) */}
               <button 
-                onClick={() => removeItem(item.productId)}
+                onClick={() => {
+                  void handleRemoveItem(item.productId);
+                }}
                 disabled={isLoading}
                 className="absolute top-0 right-0 text-foreground/40 hover:text-foreground transition-colors disabled:opacity-50"
                 aria-label="Remove item"
