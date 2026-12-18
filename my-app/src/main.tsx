@@ -7,6 +7,9 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
+import "@fontsource-variable/inter";
+import "@fontsource/open-sans/300.css";
+import "@fontsource/open-sans/300-italic.css";
 import "./index.css";
 import App from "./App.tsx";
 import ErrorPage from "./components/ErrorPage.tsx";

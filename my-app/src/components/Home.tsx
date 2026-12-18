@@ -40,7 +40,7 @@ export default function Home() {
     <main>
       {/* SECTION 1 — HERO */}
       <section className="flex flex-col items-center justify-center min-h-[88vh] border-b border-border px-6">
-        <h1 className="text-[clamp(3.6rem,8vw,7.5rem)] font-light tracking-[-0.035em] leading-[0.95] text-center m-0">
+        <h1 className="font-wordmark text-[clamp(3.6rem,8vw,7.5rem)] font-light tracking-[-0.035em] leading-[0.95] text-center m-0">
           Mer<em className="italic">ca</em>tus
         </h1>
 
