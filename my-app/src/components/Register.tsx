@@ -81,8 +81,8 @@ export default function Register() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-12">
-      <section className="card-modern grid min-h-[580px] md:grid-cols-[2.5fr_2.75fr] overflow-hidden">
+    <main className="w-full px-4 md:px-6 py-12">
+      <section className="card-modern mx-auto w-full max-w-5xl grid min-h-[580px] md:grid-cols-[2.5fr_2.75fr] overflow-hidden">
         {/* Left: Image */}
         <div className="hidden md:block relative bg-muted/20">
           <img

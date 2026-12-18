@@ -9,7 +9,7 @@ export default function About() {
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-60 [background:radial-gradient(circle_at_center,theme(colors.muted/40),transparent_60%)] dark:opacity-40"
         />
-        <div className="relative mx-auto max-w-5xl px-4 py-14 sm:py-20 md:py-24 text-center">
+        <div className="relative w-full px-4 md:px-6 py-14 sm:py-20 md:py-24 text-center">
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight">
             <span className="bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text text-transparent px-2">
               Who we are?
@@ -24,7 +24,7 @@ export default function About() {
       </section>
 
       {/* Story card */}
-      <section className="mx-auto max-w-5xl px-4">
+      <section className="w-full px-4 md:px-6">
         <article className="card-modern p-6 sm:p-8">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
@@ -44,7 +44,7 @@ export default function About() {
       </section>
 
       {/* Values grid */}
-      <section className="mx-auto max-w-5xl px-4 mt-8 grid gap-4 sm:grid-cols-2">
+      <section className="w-full px-4 md:px-6 mt-8 grid gap-4 sm:grid-cols-2">
         <div className="card-modern p-6">
           <div className="flex items-center gap-3">
             <Shield className="h-5 w-5" />
@@ -88,7 +88,7 @@ export default function About() {
       </section>
 
       {/* CTA */}
-      <section className="mx-auto max-w-5xl px-4 mt-8 mb-0 pb-16">
+      <section className="w-full px-4 md:px-6 mt-8 mb-0 pb-16">
         <div className="card-modern p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 ">
           <div>
             <h4 className="text-lg font-semibold">Have questions?</h4>

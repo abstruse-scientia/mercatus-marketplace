@@ -67,7 +67,7 @@ export default function Home() {
       </section>
 
       {/* SECTION 2 — CATEGORIES */}
-      <section className="px-4 md:px-12 pt-12 md:pt-20 pb-12 md:pb-24">
+      <section className="px-4 md:px-6 pt-12 md:pt-20 pb-12 md:pb-24">
         <div className="flex justify-between items-baseline">
           <div>
             <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-foreground opacity-40 mb-[8px]">
@@ -144,7 +144,7 @@ export default function Home() {
       </section>
 
       {/* SECTION 3 — FEATURED PICKS */}
-      <section className="px-4 md:px-12 pt-12 md:pt-20 pb-12 md:pb-24 border-b border-border">
+      <section className="px-4 md:px-6 pt-12 md:pt-20 pb-12 md:pb-24 border-b border-border">
         <div className="flex justify-between items-baseline">
           <div>
             <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-foreground opacity-40 mb-[8px]">
@@ -175,7 +175,7 @@ export default function Home() {
       </section>
 
       {/* SECTION 4 — NEWSLETTER */}
-      <section className="px-4 md:px-12 py-12 md:py-20 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-center gap-8 md:gap-16">
+      <section className="px-4 md:px-6 py-12 md:py-20 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-center gap-8 md:gap-16">
         <div className="max-w-[400px]">
           <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-foreground opacity-40 mb-[12px]">
             Stay in the loop

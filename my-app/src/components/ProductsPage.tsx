@@ -118,9 +118,9 @@ export default function ProductsPage() {
   const allCategories = ["all", ...categories];
 
   return (
-    <div className="min-h-screen bg-background px-4 py-8 md:px-8">
+    <div className="min-h-screen w-full bg-background px-4 py-8 md:px-6">
       {/* Top-Level Control Board */}
-      <div className="mx-auto max-w-7xl mb-12">
+      <div className="w-full mb-12">
         <div className="mb-8">
           <nav className="font-mono text-[10px] uppercase tracking-widest opacity-60 mb-4">
             <Link to="/home" className="hover:opacity-100 transition-opacity">
@@ -188,7 +188,7 @@ export default function ProductsPage() {
 
       {/* Retain and Fade grid container */}
       <div
-        className={`mx-auto max-w-7xl transition-opacity duration-300 ${isLoading ? "opacity-40 pointer-events-none" : "opacity-100"}`}
+        className={`w-full transition-opacity duration-300 ${isLoading ? "opacity-40 pointer-events-none" : "opacity-100"}`}
       >
         {productsPage?.content.length === 0 ? (
           <div className="py-24 text-center font-mono text-sm tracking-widest uppercase opacity-60">

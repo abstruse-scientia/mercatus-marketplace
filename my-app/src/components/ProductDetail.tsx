@@ -46,7 +46,7 @@ export default function ProductDetail() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-8 animate-pulse">
+      <div className="w-full px-4 md:px-6 py-8 animate-pulse">
         <div className="flex flex-col md:flex-row gap-8">
           <div className="w-full md:w-1/2 h-96 bg-muted rounded-xl" />
           <div className="w-full md:w-1/2 space-y-4 pt-4">
@@ -63,7 +63,7 @@ export default function ProductDetail() {
 
   if (error || !product) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-24 text-center">
+      <div className="w-full px-4 md:px-6 py-24 text-center">
         <h2 className="text-2xl font-bold text-foreground mb-4">
           {error || "Product not found"}
         </h2>
@@ -78,7 +78,7 @@ export default function ProductDetail() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="w-full px-4 md:px-6 py-8">
       <div className="mb-6">
         <Link
           to="/"
