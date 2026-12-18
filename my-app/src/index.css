@@ -138,10 +138,6 @@
     transition: color 150ms ease;
   }
 
-  a:hover {
-    color: var(--accent-foreground);
-  }
-
   button {
     border-radius: inherit;
     background: transparent;
