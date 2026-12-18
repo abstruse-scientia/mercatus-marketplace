@@ -308,7 +308,7 @@ export default function Orders() {
           )}
 
           {/* Pagination Controls */}
-          {totalPages > 1 && (
+          {!isLoading && !loadError && totalPages > 1 && (
             <div className="mt-8 flex justify-between items-center text-sm">
               <span className="text-muted-foreground font-medium text-xs sm:text-sm">
                 Showing page {page + 1} of {totalPages}
