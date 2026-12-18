@@ -501,6 +501,9 @@ export default function Checkout() {
                     <p className="text-xs text-muted-foreground pl-7 leading-relaxed">
                       All standard cards (Visa, MasterCard, RuPay), UPI (Google Pay, PhonePe, Paytm), and NetBanking are accepted through an encrypted 256-bit payment gateway.
                     </p>
+                    <p className="text-xs font-medium text-foreground pl-7">
+                      Test mode: you are charged one-tenth of the total.
+                    </p>
                   </div>
                 </div>
               </div>

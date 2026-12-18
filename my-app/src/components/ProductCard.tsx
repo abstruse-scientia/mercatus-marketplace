@@ -3,6 +3,7 @@ import { useCartStore } from "@/store/cartStore";
 import type { Product } from "@/types";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { formatPrice } from "@/utils/formatPrice";
 
 interface ProductCardProps {
   product: Product;
@@ -50,7 +51,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
         <div className="flex items-center justify-between mt-auto">
           <span className="text-[15px] font-normal tracking-[-0.01em]">
-            ${product.price.toFixed(2)}
+            {formatPrice(product.price)}
           </span>
           <button
             onClick={handleAddToCart}

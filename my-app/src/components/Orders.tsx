@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { Package, AlertTriangle, Loader2 } from "lucide-react";
 import { Button } from "./ui/button";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
+import { formatPrice } from "../utils/formatPrice";
 
 export default function Orders() {
   const [orders, setOrders] = useState<OrderSummary[]>([]);
@@ -153,7 +154,7 @@ export default function Orders() {
             <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground pb-2 sm:pb-0">
               Lifetime Spend:{" "}
               <span className="font-extrabold text-foreground ml-1">
-                ${lifetimeTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                {formatPrice(lifetimeTotal)}
               </span>
             </div>
           </div>
@@ -219,10 +220,7 @@ export default function Orders() {
                         </span>
                         <span className="text-border hidden sm:inline">|</span>
                         <span className="sm:w-[130px] shrink-0 font-bold text-foreground">
-                          Total ${order.totalAmount.toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}
+                          Total {formatPrice(order.totalAmount)}
                         </span>
                       </div>
 

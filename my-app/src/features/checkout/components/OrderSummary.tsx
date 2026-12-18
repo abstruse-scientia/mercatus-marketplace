@@ -1,12 +1,11 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import type { CartItem } from "@/types";
+import { formatPrice } from "@/utils/formatPrice";
 
 export interface OrderSummaryProps {
   items: CartItem[];
   subtotal: number;
-  shippingCost?: number;
-  estimatedTaxes?: number;
   currentStep: "shipping" | "payment";
   isContinueDisabled: boolean;
   continueLabel: string;
@@ -23,17 +22,9 @@ const formatItemTitle = (fullName: string) => {
   return { brand: parts[0], model: parts.slice(1).join(" ") };
 };
 
-const formatCurrency = (amount: number) =>
-  amount.toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-
 export default function OrderSummary({
   items,
   subtotal,
-  shippingCost = 9.0,
-  estimatedTaxes = 5.0,
   currentStep,
   isContinueDisabled,
   continueLabel,
@@ -45,7 +36,7 @@ export default function OrderSummary({
   const [showPromo, setShowPromo] = useState(false);
   const [promoCode, setPromoCode] = useState("");
 
-  const total = subtotal + shippingCost + estimatedTaxes;
+  const total = subtotal;
 
   return (
     <div className="w-full min-[960px]:w-[400px] shrink-0">
@@ -97,7 +88,7 @@ export default function OrderSummary({
                   </div>
 
                   <span className="text-xs font-bold text-foreground block mt-2">
-                    ${formatCurrency(item.unitPrice * item.quantity)}
+                    {formatPrice(item.unitPrice * item.quantity)}
                   </span>
                 </div>
               </div>
@@ -153,24 +144,12 @@ export default function OrderSummary({
           )}
         </div>
 
-        {/* Subtotal, shipping and taxes rows */}
+        {/* Subtotal row */}
         <div className="space-y-3 text-xs text-muted-foreground border-t border-neutral-200 dark:border-neutral-800 pt-6">
           <div className="flex justify-between items-center">
             <span>Subtotal</span>
             <span className="font-medium text-foreground">
-              ${formatCurrency(subtotal)}
-            </span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span>Shipping</span>
-            <span className="font-medium text-foreground">
-              ${formatCurrency(shippingCost)}
-            </span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span>Taxes</span>
-            <span className="font-medium text-foreground">
-              ${formatCurrency(estimatedTaxes)}
+              {formatPrice(subtotal)}
             </span>
           </div>
         </div>
@@ -181,7 +160,7 @@ export default function OrderSummary({
             TOTAL
           </span>
           <span className="text-base sm:text-lg font-bold text-foreground">
-            ${formatCurrency(total)}
+            {formatPrice(total)}
           </span>
         </div>
 
@@ -208,7 +187,7 @@ export default function OrderSummary({
                 <span>Opening Payment Gateway...</span>
               </div>
             ) : (
-              `Pay $${formatCurrency(total)}`
+              `Pay ${formatPrice(total)}`
             )}
           </button>
         )}

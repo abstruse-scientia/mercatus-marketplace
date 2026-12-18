@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { useCartStore } from "../store/cartStore";
 import { Button } from "./ui/button";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
+import { formatPrice } from "../utils/formatPrice";
 
 export default function Cart() {
   const {
@@ -220,17 +221,10 @@ export default function Cart() {
                       {/* Top-Right */}
                       <div className="text-right shrink-0 space-y-0.5">
                         <span className="font-bold text-xs sm:text-sm text-foreground block">
-                          ${(item.unitPrice * item.quantity).toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}
+                          {formatPrice(item.unitPrice * item.quantity)}
                         </span>
                         <span className="text-xs text-muted-foreground block">
-                          ${item.unitPrice.toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}{" "}
-                          each
+                          {formatPrice(item.unitPrice)} each
                         </span>
                       </div>
                     </div>
@@ -298,15 +292,8 @@ export default function Cart() {
                 <div className="flex justify-between items-center text-muted-foreground">
                   <span>Subtotal</span>
                   <span className="font-semibold text-foreground">
-                    ${(cart?.subtotal || 0).toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
+                    {formatPrice(cart?.subtotal || 0)}
                   </span>
-                </div>
-                <div className="flex justify-between items-center text-muted-foreground">
-                  <span>Delivery</span>
-                  <span className="text-muted-foreground">Calculated at checkout</span>
                 </div>
               </div>
 
@@ -316,10 +303,7 @@ export default function Cart() {
                   TOTAL
                 </span>
                 <span className="text-sm sm:text-base font-bold text-foreground">
-                  ${(cart?.subtotal || 0).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  {formatPrice(cart?.subtotal || 0)}
                 </span>
               </div>
 

@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { AlertTriangle, Loader2, Package } from "lucide-react";
 import { Button } from "./ui/button";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
+import { formatPrice } from "../utils/formatPrice";
 
 export default function OrderConfirmation() {
   const { orderId } = useParams();
@@ -132,9 +133,7 @@ export default function OrderConfirmation() {
     (sum, item) => sum + item.unitPrice * item.quantity,
     0,
   );
-  const shipping = 9.0;
-  const tax = 5.0;
-  const total = subtotal + shipping + tax;
+  const total = order.orderTotal ?? subtotal;
   const isCancelled = order.orderStatus === "CANCELLED";
   const isPending = order.orderStatus === "CREATED" && order.orderPaymentStatus === "PENDING";
 
@@ -269,19 +268,7 @@ export default function OrderConfirmation() {
                 <div className="flex justify-between items-center text-muted-foreground">
                   <span>Item(s) Subtotal:</span>
                   <span className="text-foreground font-medium">
-                    ${subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-muted-foreground">
-                  <span>Shipping:</span>
-                  <span className="text-foreground font-medium">
-                    ${shipping.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-muted-foreground">
-                  <span>Tax:</span>
-                  <span className="text-foreground font-medium">
-                    ${tax.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {formatPrice(subtotal)}
                   </span>
                 </div>
                 <div className="border-t border-border/40 pt-2.5 mt-2 flex justify-between items-baseline">
@@ -289,7 +276,7 @@ export default function OrderConfirmation() {
                     Grand Total:
                   </span>
                   <span className="text-base font-black tracking-tight text-foreground">
-                    ${total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {formatPrice(total)}
                   </span>
                 </div>
               </div>
@@ -369,7 +356,7 @@ export default function OrderConfirmation() {
                       {item.productName}
                     </Link>
                     <p className="text-xs text-muted-foreground">
-                      Qty: {item.quantity} <span className="mx-1.5 text-border">|</span> ${item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      Qty: {item.quantity} <span className="mx-1.5 text-border">|</span> {formatPrice(item.unitPrice)}
                     </p>
                   </div>
                 </div>

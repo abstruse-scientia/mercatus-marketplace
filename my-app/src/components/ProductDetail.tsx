@@ -4,6 +4,7 @@ import { productsApi } from "../api/products.api";
 import type { Product } from "../types";
 import { useCartStore } from "@/store/cartStore";
 import toast from "react-hot-toast";
+import { formatPrice } from "../utils/formatPrice";
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -110,7 +111,7 @@ export default function ProductDetail() {
             {product.name}
           </h1>
           <div className="text-2xl font-semibold text-foreground mb-6">
-            ${product.price}
+            {formatPrice(product.price)}
           </div>
 
           <div className="prose prose-sm sm:prose-base dark:prose-invert text-foreground/80 mb-8">
