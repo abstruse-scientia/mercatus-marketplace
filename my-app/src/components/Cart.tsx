@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import toast from "react-hot-toast";
 import { useCartStore } from "../store/cartStore";
-import { Button } from "./ui/button";
+import { Spinner } from "./ui/Spinner";
+import { EmptyState } from "./ui/EmptyState";
+import { ErrorState } from "./ui/ErrorState";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import { formatPrice } from "../utils/formatPrice";
 
@@ -53,31 +55,8 @@ export default function Cart() {
   if (isLoading && !cart) {
     return (
       <div className="w-full min-h-[calc(100vh-3.5rem)] bg-background text-foreground">
-        <div className="w-full px-4 md:px-6 py-4 sm:py-5 space-y-6">
-          <div className="flex items-center justify-between pb-2">
-            <div className="h-5 w-44 bg-muted/30 rounded-none animate-pulse"></div>
-            <div className="h-4 w-32 bg-muted/30 rounded-none animate-pulse"></div>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 xl:gap-12">
-            <div className="lg:col-span-2 divide-y divide-border border-t border-b border-border">
-              {[1, 2].map((i) => (
-                <div key={i} className="animate-pulse flex gap-4 sm:gap-6 py-6 sm:py-8">
-                  <div className="w-44 sm:w-52 md:w-60 aspect-square bg-muted/30 rounded-none shrink-0"></div>
-                  <div className="flex-1 space-y-3 py-1">
-                    <div className="h-4 bg-muted/30 rounded-none w-1/4"></div>
-                    <div className="h-3 bg-muted/30 rounded-none w-1/3"></div>
-                    <div className="h-3 bg-muted/30 rounded-none w-1/5"></div>
-                    <div className="h-4 bg-muted/30 rounded-none w-1/5 mt-16"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="lg:col-span-1 space-y-4">
-              <div className="h-4 bg-muted/30 rounded-none w-1/2"></div>
-              <div className="h-24 bg-muted/30 rounded-none w-full"></div>
-              <div className="h-10 bg-muted/30 rounded-none w-full"></div>
-            </div>
-          </div>
+        <div className="w-full px-4 md:px-6 py-20 flex items-center justify-center">
+          <Spinner />
         </div>
       </div>
     );
@@ -86,21 +65,12 @@ export default function Cart() {
   if (error && !cart) {
     return (
       <div className="w-full min-h-[calc(100vh-3.5rem)] bg-background text-foreground">
-        <div className="w-full px-4 md:px-6 py-16 sm:py-24 max-w-md mx-auto text-center space-y-4">
-          <div className="bg-destructive/10 text-destructive p-4 border border-destructive/20 rounded-none text-xs font-medium">
-            {error}
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              void fetchCart();
-            }}
-            className="rounded-none"
-          >
-            Retry
-          </Button>
-        </div>
+        <ErrorState
+          message={error}
+          onRetry={() => {
+            void fetchCart();
+          }}
+        />
       </div>
     );
   }
@@ -108,20 +78,11 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <div className="w-full min-h-[calc(100vh-3.5rem)] bg-background text-foreground">
-        <div className="w-full px-4 md:px-6 py-16 sm:py-24 text-center">
-          <h1 className="heading-page text-foreground mb-2">
-            Cart (0)
-          </h1>
-          <p className="text-xs text-muted-foreground mb-6 max-w-sm mx-auto">
-            Your cart is currently empty.
-          </p>
-          <Link
-            to="/products"
-            className="inline-flex items-center justify-center px-6 py-3 border border-foreground bg-foreground text-background hover:bg-background hover:text-foreground text-xs font-bold uppercase tracking-widest rounded-none shadow-none transition-colors"
-          >
-            Continue Shopping
-          </Link>
-        </div>
+        <EmptyState
+          title="Cart (0)"
+          text="Your cart is currently empty."
+          action={{ label: "Continue Shopping", href: "/products" }}
+        />
       </div>
     );
   }

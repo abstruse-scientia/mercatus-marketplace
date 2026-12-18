@@ -4,7 +4,9 @@ import { ordersApi } from "../api/orders.api";
 import type { OrderSummary } from "../types";
 import toast from "react-hot-toast";
 import { Package, AlertTriangle, Loader2 } from "lucide-react";
-import { Button } from "./ui/button";
+import { Spinner } from "./ui/Spinner";
+import { EmptyState } from "./ui/EmptyState";
+import { ErrorState } from "./ui/ErrorState";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import { formatPrice } from "../utils/formatPrice";
 
@@ -163,39 +165,24 @@ export default function Orders() {
         {/* Orders Stream (Single Column - Card Architecture) */}
         <div className="w-full">
           {isLoading ? (
-            <div className="space-y-6">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="animate-pulse h-44 bg-muted/20 rounded-none border border-border"></div>
-              ))}
+            <div className="w-full px-4 md:px-6 py-20 flex items-center justify-center">
+              <Spinner />
             </div>
           ) : loadError ? (
-            <div className="text-center py-20 bg-card border border-border rounded-none p-8 space-y-4">
-              <p className="text-sm font-medium text-destructive">{loadError}</p>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  void fetchOrders(page, activeTab);
-                }}
-                className="rounded-none"
-              >
-                Retry
-              </Button>
-            </div>
+            <ErrorState
+              message={loadError}
+              onRetry={() => {
+                void fetchOrders(page, activeTab);
+              }}
+              className="bg-card border border-border"
+            />
           ) : orders.length === 0 ? (
-            <div className="text-center py-20 bg-card border border-border rounded-none p-8">
-              <Package className="w-12 h-12 text-muted-foreground/40 mx-auto mb-4" />
-              <p className="text-foreground text-lg font-bold mb-2">No orders found</p>
-              <p className="text-muted-foreground text-sm font-medium mb-6">
-                You haven't placed any orders in this category yet.
-              </p>
-              <Link
-                to="/products"
-                className="inline-flex items-center justify-center bg-foreground text-background px-6 py-3 rounded-none text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-opacity"
-              >
-                Browse Collection →
-              </Link>
-            </div>
+            <EmptyState
+              title="No orders found"
+              text="You haven't placed any orders in this category yet."
+              action={{ label: "Browse Collection →", href: "/products" }}
+              className="bg-card border border-border"
+            />
           ) : (
             <div className="space-y-6">
               {orders.map((order) => {

@@ -5,6 +5,8 @@ import type { Product } from "../types";
 import { useCartStore } from "@/store/cartStore";
 import toast from "react-hot-toast";
 import { formatPrice } from "../utils/formatPrice";
+import { Spinner } from "./ui/Spinner";
+import { ErrorState } from "./ui/ErrorState";
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -46,30 +48,22 @@ export default function ProductDetail() {
 
   if (loading) {
     return (
-      <div className="w-full px-4 md:px-6 py-8 animate-pulse">
-        <div className="flex flex-col md:flex-row gap-8">
-          <div className="w-full md:w-1/2 h-96 bg-muted rounded-xl" />
-          <div className="w-full md:w-1/2 space-y-4 pt-4">
-            <div className="h-4 w-24 bg-muted rounded-full" />
-            <div className="h-8 w-3/4 bg-muted rounded" />
-            <div className="h-6 w-32 bg-muted rounded" />
-            <div className="h-24 w-full bg-muted rounded" />
-            <div className="h-12 w-48 bg-muted rounded" />
-          </div>
-        </div>
+      <div className="w-full px-4 md:px-6 py-20 flex items-center justify-center">
+        <Spinner />
       </div>
     );
   }
 
   if (error || !product) {
     return (
-      <div className="w-full px-4 md:px-6 py-24 text-center">
-        <h2 className="text-2xl font-bold text-foreground mb-4">
-          {error || "Product not found"}
-        </h2>
+      <div className="w-full px-4 md:px-6 py-20 text-center space-y-6">
+        <ErrorState
+          message={error || "Product not found"}
+          className="px-0 py-0"
+        />
         <Link
           to="/"
-          className = "text-foreground/70 hover:text-foreground font-medium"
+          className="inline-block text-foreground/70 hover:text-foreground font-medium"
         >
           &larr; Back to catalog
         </Link>

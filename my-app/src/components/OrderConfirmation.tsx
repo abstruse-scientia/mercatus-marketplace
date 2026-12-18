@@ -5,7 +5,8 @@ import { ordersApi } from "../api/orders.api";
 import type { OrderResponse } from "../types";
 import toast from "react-hot-toast";
 import { AlertTriangle, Loader2, Package } from "lucide-react";
-import { Button } from "./ui/button";
+import { Spinner } from "./ui/Spinner";
+import { ErrorState } from "./ui/ErrorState";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import { formatPrice } from "../utils/formatPrice";
 
@@ -96,33 +97,21 @@ export default function OrderConfirmation() {
 
   if (isLoading) {
     return (
-      <div className="min-h-[calc(100vh-3.5rem)] bg-background text-foreground flex items-center justify-center py-20">
-        <div className="animate-pulse space-y-4 text-center">
-          <div className="h-8 w-64 bg-muted/30 rounded-none mx-auto"></div>
-          <div className="h-4 w-48 bg-muted/30 rounded-none mx-auto"></div>
-        </div>
+      <div className="min-h-[calc(100vh-3.5rem)] bg-background text-foreground w-full px-4 md:px-6 py-20 flex items-center justify-center">
+        <Spinner />
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="min-h-[calc(100vh-3.5rem)] bg-background text-foreground flex items-center justify-center px-4 py-20">
-        <div className="max-w-md w-full text-center space-y-4">
-          <div className="bg-destructive/10 text-destructive p-4 border border-destructive/20 rounded-none text-xs font-medium">
-            {loadError}
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              void fetchOrder();
-            }}
-            className="rounded-none"
-          >
-            Retry
-          </Button>
-        </div>
+      <div className="min-h-[calc(100vh-3.5rem)] bg-background text-foreground w-full">
+        <ErrorState
+          message={loadError}
+          onRetry={() => {
+            void fetchOrder();
+          }}
+        />
       </div>
     );
   }

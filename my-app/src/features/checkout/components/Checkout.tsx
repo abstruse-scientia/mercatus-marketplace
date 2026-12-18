@@ -7,10 +7,11 @@ import AddressForm from "@/features/addresses/components/AddressForm";
 import OrderSummary from "@/features/checkout/components/OrderSummary";
 import { usePayment } from "@/features/checkout/hooks/usePayment";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/Spinner";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 import type { AddressRequest } from "@/types";
 import toast from "react-hot-toast";
-import { Loader2 } from "lucide-react";
 
 interface SavedAddress {
   id: number;
@@ -201,9 +202,9 @@ export default function Checkout() {
 
   if (!hasFetched || cartLoading || addressesLoading) {
     return (
-      <div className="w-full bg-background text-foreground min-h-[calc(100vh-3.5rem)] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">Loading your checkout…</p>
+      <div className="w-full bg-background text-foreground min-h-[calc(100vh-3.5rem)] px-4 md:px-6 py-20 flex flex-col items-center justify-center gap-3">
+        <Spinner />
+        <p className="text-xs text-muted-foreground">Loading your checkout…</p>
       </div>
     );
   }
@@ -211,19 +212,12 @@ export default function Checkout() {
   if (cartError && !cart) {
     return (
       <div className="w-full min-h-[calc(100vh-3.5rem)] bg-background text-foreground">
-        <div className="w-full px-4 md:px-6 py-16 sm:py-24 text-center space-y-4">
-          <p className="text-sm font-medium text-destructive">{cartError}</p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              void fetchCart();
-            }}
-            className="rounded-none"
-          >
-            Retry
-          </Button>
-        </div>
+        <ErrorState
+          message={cartError}
+          onRetry={() => {
+            void fetchCart();
+          }}
+        />
       </div>
     );
   }

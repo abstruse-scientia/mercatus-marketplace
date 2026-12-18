@@ -10,6 +10,8 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
+import { Spinner } from "./ui/Spinner";
+import { EmptyState } from "./ui/EmptyState";
 
 const SORT_OPTIONS = [
   { value: "createdAt,desc", label: "NEWEST TO OLDEST" },
@@ -107,7 +109,8 @@ export default function ProductsPage() {
 
   if (isInitialMount) {
     return (
-      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-background">
+      <div className="flex min-h-[calc(100vh-4rem)] w-full flex-col items-center justify-center gap-3 bg-background px-4 md:px-6 py-20">
+        <Spinner />
         <div className="font-mono text-sm tracking-widest text-foreground">
           {"> ESTABLISHING ARCHIVE CONNECTION..."}
         </div>
@@ -191,9 +194,7 @@ export default function ProductsPage() {
         className={`w-full transition-opacity duration-300 ${isLoading ? "opacity-40 pointer-events-none" : "opacity-100"}`}
       >
         {productsPage?.content.length === 0 ? (
-          <div className="py-24 text-center font-mono text-sm tracking-widest uppercase opacity-60">
-            [ NO DATA FOUND ]
-          </div>
+          <EmptyState title="[ NO DATA FOUND ]" />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {productsPage?.content.map((product) => (
