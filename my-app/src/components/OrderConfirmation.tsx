@@ -155,7 +155,7 @@ export default function OrderConfirmation() {
             ← Back to Orders
           </Link>
 
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight uppercase text-foreground mb-2">
+          <h1 className="heading-page text-foreground mb-2">
             Order Details
           </h1>
 
@@ -199,7 +199,7 @@ export default function OrderConfirmation() {
             
             {/* Column 1: Shipping Address */}
             <div className="p-5 md:p-6 space-y-2">
-              <h3 className="font-bold uppercase tracking-wider text-muted-foreground text-[11px] mb-3">
+              <h3 className="heading-section mb-3">
                 Shipping Address
               </h3>
               {address ? (
@@ -224,7 +224,7 @@ export default function OrderConfirmation() {
 
             {/* Column 2: Payment Method */}
             <div className="p-5 md:p-6 space-y-3">
-              <h3 className="font-bold uppercase tracking-wider text-muted-foreground text-[11px] mb-3">
+              <h3 className="heading-section mb-3">
                 Payment Method
               </h3>
               <div className="space-y-2 text-foreground">
@@ -261,7 +261,7 @@ export default function OrderConfirmation() {
 
             {/* Column 3: Order Summary */}
             <div className="p-5 md:p-6 space-y-2.5">
-              <h3 className="font-bold uppercase tracking-wider text-muted-foreground text-[11px] mb-3">
+              <h3 className="heading-section mb-3">
                 Order Summary
               </h3>
               <div className="space-y-1.5 text-xs">

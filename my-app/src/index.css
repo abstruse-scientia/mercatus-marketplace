@@ -150,6 +150,14 @@
     -webkit-appearance: none;
     appearance: none;
   }
+
+  .heading-page {
+    @apply text-sm font-semibold uppercase tracking-wide;
+  }
+
+  .heading-section {
+    @apply text-xs font-semibold uppercase tracking-wide text-muted-foreground;
+  }
 }
 
 /* -------------------------------

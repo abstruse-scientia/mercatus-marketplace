@@ -128,7 +128,7 @@ export default function ProductsPage() {
             </Link>{" "}
             / COLLECTION
           </nav>
-          <h1 className="text-4xl font-bold tracking-tight uppercase">
+          <h1 className="heading-page">
             THE ARCHIVE
           </h1>
         </div>

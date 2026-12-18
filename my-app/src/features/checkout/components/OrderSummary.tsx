@@ -43,7 +43,7 @@ export default function OrderSummary({
       <div className="sticky top-[80px] space-y-6">
         {/* Order summary heading with 1px black rule */}
         <div className="border-b border-black dark:border-white pb-3">
-          <h2 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-foreground">
+          <h2 className="heading-section">
             Order summary
           </h2>
         </div>

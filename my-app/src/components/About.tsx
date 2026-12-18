@@ -10,7 +10,7 @@ export default function About() {
           className="pointer-events-none absolute inset-0 opacity-60 [background:radial-gradient(circle_at_center,theme(colors.muted/40),transparent_60%)] dark:opacity-40"
         />
         <div className="relative w-full px-4 md:px-6 py-14 sm:py-20 md:py-24 text-center">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight">
+          <h1 className="heading-page">
             <span className="bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text text-transparent px-2">
               Who we are?
             </span>
@@ -29,7 +29,7 @@ export default function About() {
           <div className="space-y-2">
             <div className="flex items-center gap-3">
               <Camera className="h-5 w-5 shrink-0" />
-              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight leading-none">
+              <h2 className="heading-section leading-none">
                 Our Story
               </h2>
             </div>
@@ -48,7 +48,7 @@ export default function About() {
         <div className="card-modern p-6">
           <div className="flex items-center gap-3">
             <Shield className="h-5 w-5" />
-            <h3 className="font-medium">Quality & Assurance</h3>
+            <h3 className="heading-section">Quality & Assurance</h3>
           </div>
           <p className="mt-2 text-foreground/70">
             Each product is graded, cleaned, and tested. Transparent condition
@@ -58,7 +58,7 @@ export default function About() {
         <div className="card-modern p-6">
           <div className="flex items-center gap-3">
             <Users className="h-5 w-5" />
-            <h3 className="font-medium">Community First</h3>
+            <h3 className="heading-section">Community First</h3>
           </div>
           <p className="mt-2 text-foreground/70">
             We support local repair techs and educators, and we reinvest in
@@ -68,7 +68,7 @@ export default function About() {
         <div className="card-modern p-6">
           <div className="flex items-center gap-3">
             <Leaf className="h-5 w-5" />
-            <h3 className="font-medium">Sustainable by Design</h3>
+            <h3 className="heading-section">Sustainable by Design</h3>
           </div>
           <p className="mt-2 text-foreground/70">
             Extending the life of well‑made gear reduces waste and honors the
@@ -78,7 +78,7 @@ export default function About() {
         <div className="card-modern p-6">
           <div className="flex items-center gap-3">
             <Globe2 className="h-5 w-5" />
-            <h3 className="font-medium">Global Access</h3>
+            <h3 className="heading-section">Global Access</h3>
           </div>
           <p className="mt-2 text-foreground/70">
             We ship worldwide and share knowledge openly so anyone can step into

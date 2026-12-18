@@ -109,7 +109,7 @@ export default function Cart() {
     return (
       <div className="w-full min-h-[calc(100vh-3.5rem)] bg-background text-foreground">
         <div className="w-full px-4 md:px-6 py-16 sm:py-24 text-center">
-          <h1 className="text-base sm:text-lg font-bold uppercase tracking-wider text-foreground mb-2">
+          <h1 className="heading-page text-foreground mb-2">
             Cart (0)
           </h1>
           <p className="text-xs text-muted-foreground mb-6 max-w-sm mx-auto">
@@ -132,7 +132,7 @@ export default function Cart() {
         
         {/* Top Header Row */}
         <div className="flex items-center justify-between pb-2">
-          <h1 className="text-sm sm:text-base font-bold uppercase tracking-wider text-foreground">
+          <h1 className="heading-page text-foreground">
             CART ({totalItems})
           </h1>
           <Link
@@ -284,7 +284,7 @@ export default function Cart() {
           {/* Right Column - Borderless Order Summary */}
           <div className="lg:col-span-1">
             <div className="lg:sticky lg:top-20 space-y-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              <h2 className="heading-section">
                 ORDER SUMMARY
               </h2>
 

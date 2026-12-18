@@ -7,7 +7,7 @@ const AccountLayout = () => {
         
         {/* Header Section */}
         <div>
-          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+          <h1 className="heading-page text-foreground">
             My Account
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">

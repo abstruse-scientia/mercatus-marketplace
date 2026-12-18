@@ -108,7 +108,7 @@ export default function Orders() {
         {/* Page Header (Title + Description) */}
         <div className="w-full mb-4">
           <div className="flex flex-col gap-1 mb-4">
-            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+            <h1 className="heading-page text-foreground">
               My Orders
             </h1>
             <p className="text-xs text-muted-foreground">

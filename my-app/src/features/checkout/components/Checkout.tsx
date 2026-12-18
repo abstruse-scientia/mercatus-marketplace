@@ -280,7 +280,7 @@ export default function Checkout() {
               <div className="space-y-6">
                 {/* Section Header with 1px black rule and Change/Done link */}
                 <div className="flex items-center justify-between border-b border-black dark:border-white pb-3">
-                  <h1 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-foreground">
+                  <h1 className="heading-page text-foreground">
                     Shipping address
                   </h1>
                   {addresses.length > 0 && !showNewAddressForm && (
@@ -444,7 +444,7 @@ export default function Checkout() {
                 {/* Chosen Address Summary Card with "Change" Link */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between border-b border-black dark:border-white pb-3">
-                    <h2 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-foreground">
+                    <h2 className="heading-section">
                       Shipping to
                     </h2>
                     <button
@@ -484,7 +484,7 @@ export default function Checkout() {
                 {/* Payment Method Block */}
                 <div className="space-y-4">
                   <div className="border-b border-black dark:border-white pb-3">
-                    <h2 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-foreground">
+                    <h2 className="heading-section">
                       Payment method
                     </h2>
                   </div>
