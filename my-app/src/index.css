@@ -8,7 +8,7 @@
 :root {
   --background: #ffffff;
   --foreground: #0a0a0a;
-  --border: #dfd9d9;
+  --border: #e5e5e5;
   --accent: #f4f4f5;
   --muted: rgba(0, 0, 0, 0.1);
 
@@ -27,7 +27,7 @@
   --popover-foreground: #0a0a0a;
   --input: #e4e4e7;
   --ring: #0a0a0a;
-  --radius: 0.5rem;
+  --radius: 0;
 
   color-scheme: light;
 }
@@ -85,6 +85,27 @@
   --color-ring: var(--ring);
 
   --font-belleza: "Belleza", sans-serif;
+
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+
+  --inset-shadow-2xs: 0 0 #0000;
+  --inset-shadow-xs: 0 0 #0000;
+  --inset-shadow-sm: 0 0 #0000;
 }
 
 /* -------------------------------
@@ -147,16 +168,11 @@
    Custom Utilities
 -------------------------------- */
 .card-modern {
-  border-radius: 1.25rem; /* rounded-2xl */
+  border-radius: 0;
   border: 1px solid var(--border);
   background-color: var(--card);
   color: var(--card-foreground);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); /* softer but modern */
+  box-shadow: none;
   transition: all 0.3s ease;
-  overflow: hidden; /* smooth rounded edges */
-}
-
-.card-modern:hover {
-  transform: translateY(-4px) scale(1.01);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); /* modern hover */
+  overflow: hidden;
 }
