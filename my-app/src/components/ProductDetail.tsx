@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { productsApi } from "../api/products.api";
 import type { Product } from "../types";
@@ -17,34 +17,39 @@ export default function ProductDetail() {
 
   const [isAdding, setIsAdding] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
-    let isMounted = true;
-    const fetchProduct = async () => {
-      try {
-        setLoading(true);
-        if (!id) throw new Error("No product ID provided");
-        const data = await productsApi.getProduct(parseInt(id, 10));
-        if (isMounted) {
-          setProduct(data);
-          setError(null);
-        }
-      } catch {
-        if (isMounted) {
-          setError("Failed to load product details.");
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchProduct();
+    mountedRef.current = true;
     return () => {
-      isMounted = false;
+      mountedRef.current = false;
     };
+  }, []);
+
+  const fetchProduct = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      if (!id) throw new Error("No product ID provided");
+      const data = await productsApi.getProduct(parseInt(id, 10));
+      if (mountedRef.current) {
+        setProduct(data);
+        setError(null);
+      }
+    } catch {
+      if (mountedRef.current) {
+        setError("Failed to load product details.");
+      }
+    } finally {
+      if (mountedRef.current) {
+        setLoading(false);
+      }
+    }
   }, [id]);
+
+  useEffect(() => {
+    void fetchProduct();
+  }, [fetchProduct]);
 
   if (loading) {
     return (
@@ -59,6 +64,9 @@ export default function ProductDetail() {
       <div className="w-full px-4 md:px-6 py-20 text-center space-y-6">
         <ErrorState
           message={error || "Product not found"}
+          onRetry={() => {
+            void fetchProduct();
+          }}
           className="px-0 py-0"
         />
         <Link

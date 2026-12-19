@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { productsApi } from "../api/products.api";
 import type { Product, PageResponse } from "../types";
@@ -12,6 +12,7 @@ import {
 import { ChevronDown } from "lucide-react";
 import { Spinner } from "./ui/Spinner";
 import { EmptyState } from "./ui/EmptyState";
+import { ErrorState } from "./ui/ErrorState";
 
 const SORT_OPTIONS = [
   { value: "createdAt,desc", label: "NEWEST TO OLDEST" },
@@ -34,6 +35,15 @@ export default function ProductsPage() {
     useState<PageResponse<Product> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isInitialMount, setIsInitialMount] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
 
   // Fetch Categories
@@ -51,48 +61,45 @@ export default function ProductsPage() {
   }, []);
 
   // Fetch Products
-  useEffect(() => {
-    let mounted = true;
+  const fetchProducts = useCallback(async () => {
     setIsLoading(true);
+    setLoadError(null);
 
-    const fetchProducts = async () => {
-      try {
-        let res: PageResponse<Product>;
-        const size = 12;
+    try {
+      let res: PageResponse<Product>;
+      const size = 12;
 
-        if (search) {
-          res = await productsApi.searchProducts(search, { page, size, sort });
-        } else if (category && category !== "all") {
-          res = await productsApi.listProductsByCategoryName(category, {
-            page,
-            size,
-            sort,
-          });
-        } else {
-          res = await productsApi.listProducts({ page, size, sort });
-        }
-
-        if (mounted) {
-          setProductsPage(res);
-          setIsInitialMount(false);
-        }
-      } catch {
-        if (mounted) {
-
-          setIsInitialMount(false);
-        }
-      } finally {
-        if (mounted) {
-          setIsLoading(false);
-        }
+      if (search) {
+        res = await productsApi.searchProducts(search, { page, size, sort });
+      } else if (category && category !== "all") {
+        res = await productsApi.listProductsByCategoryName(category, {
+          page,
+          size,
+          sort,
+        });
+      } else {
+        res = await productsApi.listProducts({ page, size, sort });
       }
-    };
 
-    fetchProducts();
-    return () => {
-      mounted = false;
-    };
+      if (mountedRef.current) {
+        setProductsPage(res);
+        setIsInitialMount(false);
+      }
+    } catch {
+      if (mountedRef.current) {
+        setLoadError("Failed to load products.");
+        setIsInitialMount(false);
+      }
+    } finally {
+      if (mountedRef.current) {
+        setIsLoading(false);
+      }
+    }
   }, [category, search, page, sort]);
+
+  useEffect(() => {
+    void fetchProducts();
+  }, [fetchProducts]);
 
   const updateParams = (updates: Record<string, string | null>) => {
     const nextParams = new URLSearchParams(searchParams);
@@ -193,12 +200,23 @@ export default function ProductsPage() {
       <div
         className={`w-full transition-opacity duration-300 ${isLoading ? "opacity-40 pointer-events-none" : "opacity-100"}`}
       >
-        {productsPage?.content.length === 0 ? (
+        {loadError && !isLoading ? (
+          <ErrorState
+            message={loadError}
+            onRetry={() => {
+              void fetchProducts();
+            }}
+          />
+        ) : isLoading && !productsPage ? (
+          <div className="w-full px-4 md:px-6 py-20 flex items-center justify-center">
+            <Spinner />
+          </div>
+        ) : !productsPage || productsPage.content.length === 0 ? (
           <EmptyState title="[ NO DATA FOUND ]" />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {productsPage?.content.map((product) => (
-              <ProductCard key = {product.id} product={product}/>
+            {productsPage.content.map((product) => (
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
