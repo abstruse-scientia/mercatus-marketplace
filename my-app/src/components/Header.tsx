@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   NavLink,
   Link,
@@ -35,6 +35,7 @@ export default function Header() {
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopSearchOpen, setDesktopSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get("search") || "");
   const navigate = useNavigate();
@@ -45,6 +46,25 @@ export default function Header() {
   useEffect(() => {
     setQuery(searchParams.get("search") || "");
   }, [searchParams]);
+
+  // Close search panel on any route change
+  useEffect(() => {
+    setDesktopSearchOpen(false);
+  }, [location.pathname, location.search, location.hash]);
+
+  // Focus input when search panel opens and close on Escape
+  useEffect(() => {
+    if (!desktopSearchOpen) return;
+    searchInputRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDesktopSearchOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [desktopSearchOpen]);
 
   useEffect(() => {
     localStorage.setItem("theme", dark ? "dark" : "light");
@@ -82,10 +102,10 @@ export default function Header() {
     const trimmed = query.trim();
 
     if (!trimmed) {
-      navigate("/products");
       return;
     }
 
+    setDesktopSearchOpen(false);
     navigate({
       pathname: "/products",
       search: `?${createSearchParams({ search: trimmed })}`,
@@ -97,9 +117,11 @@ export default function Header() {
     : typeof user?.roles === "string" &&
       (user?.roles as string).includes("ROLE_ADMIN");
 
+  const isDesktopSearchOpen = !isAdminRoute && desktopSearchOpen;
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background rounded-none shadow-none transition-colors">
-      <div className="mx-auto grid h-14 w-full grid-cols-[1fr_auto_1fr] items-center px-4 md:px-6">
+      <div className="mx-auto grid h-14 w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 md:px-6">
         {/* Left: Desktop nav links / Mobile menu trigger */}
         <div className="flex min-w-0 items-center">
           <div className="md:hidden">
@@ -383,107 +405,136 @@ export default function Header() {
         </Link>
 
         {/* Right: Desktop text actions / Mobile Cart */}
-        <div className="flex min-w-0 items-center justify-end">
-          <div className="hidden md:flex items-center gap-4 lg:gap-6">
+        <div className="flex min-w-0 items-center justify-end md:pl-4">
+          <div className="hidden md:flex w-full min-w-0 items-center justify-end gap-4 lg:gap-6">
+            {isDesktopSearchOpen && (
+              <form
+                onSubmit={handleSearchSubmit}
+                role="search"
+                className="flex min-w-0 items-center"
+              >
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setQuery(value);
+                    // Auto-clear search if input is completely emptied
+                    if (value.trim() === "" && searchParams.get("search")) {
+                      navigate("/products");
+                    }
+                  }}
+                  placeholder="SEARCH PRODUCTS"
+                  aria-label="Search products"
+                  spellCheck={false}
+                  className="w-36 lg:w-56 max-w-full min-w-0 border-0 border-b border-foreground bg-transparent px-0 py-0.5 text-xs uppercase tracking-wide text-foreground placeholder:text-xs placeholder:font-semibold placeholder:uppercase placeholder:tracking-wide placeholder:text-muted-foreground focus:outline-none focus:ring-0 transition-[width,opacity] duration-150 starting:w-0 starting:opacity-0"
+                />
+              </form>
+            )}
             {!isAdminRoute && (
               <button
                 type="button"
                 onClick={() => setDesktopSearchOpen((prev) => !prev)}
-                className="text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap cursor-pointer"
+                className={`shrink-0 text-xs font-semibold uppercase tracking-wide transition-colors whitespace-nowrap cursor-pointer ${
+                  isDesktopSearchOpen
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
               >
-                Search
+                {isDesktopSearchOpen ? "Close" : "Search"}
               </button>
             )}
 
-            {/* UNIFIED PROFILE DROPDOWN */}
-            <DropdownMenu>
-              <DropdownMenuTrigger className="text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap cursor-pointer outline-none focus:outline-none">
-                Account
-              </DropdownMenuTrigger>
+              {/* UNIFIED PROFILE DROPDOWN */}
+              <DropdownMenu>
+                <DropdownMenuTrigger className="text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap cursor-pointer outline-none focus:outline-none">
+                  Account
+                </DropdownMenuTrigger>
 
-              <DropdownMenuContent
-                align="end"
-                className="w-56 rounded-none border border-border bg-popover text-popover-foreground shadow-none"
-              >
-                {isAuthenticated ? (
-                  <>
-                    <DropdownMenuLabel className="p-3 font-normal">
-                      <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-medium leading-none">
-                          {user?.username}
-                        </p>
-                        <p className="text-xs leading-none text-muted-foreground">
-                          {user?.email}
-                        </p>
-                      </div>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator className="bg-border" />
+                <DropdownMenuContent
+                  align="end"
+                  className="w-56 rounded-none border border-border bg-popover text-popover-foreground shadow-none"
+                >
+                  {isAuthenticated ? (
+                    <>
+                      <DropdownMenuLabel className="p-3 font-normal">
+                        <div className="flex flex-col space-y-1">
+                          <p className="text-sm font-medium leading-none">
+                            {user?.username}
+                          </p>
+                          <p className="text-xs leading-none text-muted-foreground">
+                            {user?.email}
+                          </p>
+                        </div>
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator className="bg-border" />
 
-                    <DropdownMenuItem
-                      className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
-                      onClick={() => navigate("/account")}
-                    >
-                      Account
-                    </DropdownMenuItem>
-                    {user?.roles?.includes("ROLE_ADMIN") && (
                       <DropdownMenuItem
-                        asChild
                         className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
+                        onClick={() => navigate("/account")}
                       >
-                        <Link to="/admin">Admin Dashboard</Link>
+                        Account
                       </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem
-                      className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
-                      onClick={() => navigate("/orders")}
-                    >
-                      Orders
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="bg-border" />
-                    <DropdownMenuItem
-                      className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
-                      onClick={handleLogout}
-                    >
-                      Log out
-                    </DropdownMenuItem>
-                  </>
-                ) : (
-                  <>
-                    <DropdownMenuItem
-                      className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
-                      onClick={() => navigate("/login")}
-                    >
-                      Login
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
-                      onClick={() => navigate("/register")}
-                    >
-                      Register
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                      {user?.roles?.includes("ROLE_ADMIN") && (
+                        <DropdownMenuItem
+                          asChild
+                          className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
+                        >
+                          <Link to="/admin">Admin Dashboard</Link>
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem
+                        className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
+                        onClick={() => navigate("/orders")}
+                      >
+                        Orders
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator className="bg-border" />
+                      <DropdownMenuItem
+                        className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
+                        onClick={handleLogout}
+                      >
+                        Log out
+                      </DropdownMenuItem>
+                    </>
+                  ) : (
+                    <>
+                      <DropdownMenuItem
+                        className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
+                        onClick={() => navigate("/login")}
+                      >
+                        Login
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="cursor-pointer rounded-none py-2.5 text-xs font-semibold uppercase tracking-wide"
+                        onClick={() => navigate("/register")}
+                      >
+                        Register
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-            {!isAdminRoute && (
-              <Link
-                to="/cart"
-                className="text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+              {!isAdminRoute && (
+                <Link
+                  to="/cart"
+                  className="text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+                >
+                  Cart ({itemCount})
+                </Link>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setDark(!dark)}
+                className="text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap cursor-pointer"
+                aria-label="Toggle theme"
               >
-                Cart ({itemCount})
-              </Link>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setDark(!dark)}
-              className="text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap cursor-pointer"
-              aria-label="Toggle theme"
-            >
-              {dark ? "Light" : "Dark"}
-            </button>
-          </div>
+                {dark ? "Light" : "Dark"}
+              </button>
+            </div>
 
           <div className="md:hidden">
             {!isAdminRoute && (
@@ -497,51 +548,6 @@ export default function Header() {
           </div>
         </div>
       </div>
-
-      {/* Desktop expandable search bar */}
-      {!isAdminRoute && desktopSearchOpen && (
-        <div className="hidden md:block border-t border-border bg-background px-6 py-3">
-          <form
-            onSubmit={(e) => {
-              handleSearchSubmit(e);
-              setDesktopSearchOpen(false);
-            }}
-            role="search"
-            className="mx-auto flex max-w-2xl items-center gap-3"
-          >
-            <input
-              type="text"
-              autoFocus
-              value={query}
-              onChange={(e) => {
-                const value = e.target.value;
-                setQuery(value);
-                // Auto-clear search if input is completely emptied
-                if (value.trim() === "" && searchParams.get("search")) {
-                  navigate("/products");
-                }
-              }}
-              placeholder="SEARCH PRODUCTS..."
-              aria-label="Search products"
-              spellCheck={false}
-              className="h-9 flex-1 rounded-none border border-border bg-background px-3 text-xs font-medium text-foreground placeholder:text-[10px] placeholder:font-semibold placeholder:uppercase placeholder:tracking-wide placeholder:text-muted-foreground focus:border-foreground focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="h-9 px-4 border border-foreground bg-foreground text-background text-xs font-semibold uppercase tracking-wide rounded-none hover:opacity-90 transition-opacity cursor-pointer"
-            >
-              Search
-            </button>
-            <button
-              type="button"
-              onClick={() => setDesktopSearchOpen(false)}
-              className="h-9 px-3 border border-border bg-background text-muted-foreground hover:text-foreground text-xs font-semibold uppercase tracking-wide rounded-none transition-colors cursor-pointer"
-            >
-              Close
-            </button>
-          </form>
-        </div>
-      )}
     </header>
   );
 }
