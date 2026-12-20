@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import toast from "react-hot-toast";
@@ -19,8 +19,6 @@ export default function Cart() {
     updateQuantity,
     removeItem,
   } = useCartStore();
-
-  const [promoCode, setPromoCode] = useState("");
 
   useEffect(() => {
     fetchCart();
@@ -260,40 +258,6 @@ export default function Cart() {
               >
                 CHECKOUT
               </Link>
-
-              {/* Promo Code Section */}
-              <div className="border-t border-neutral-200 dark:border-neutral-800 pt-6 space-y-3">
-                <p className="text-xs text-muted-foreground underline underline-offset-4 tracking-normal">
-                  Use a promo code
-                </p>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                  }}
-                  className="flex w-full"
-                >
-                  <input
-                    type="text"
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value)}
-                    placeholder="Promo code"
-                    className="flex-1 px-3 py-2 text-xs border border-r-0 border-neutral-300 dark:border-neutral-700 bg-background text-foreground rounded-none placeholder:text-muted-foreground focus:outline-none focus:border-foreground"
-                  />
-                  <button
-                    type="submit"
-                    className="px-5 py-2 text-xs font-bold uppercase tracking-widest border border-black dark:border-white bg-background text-foreground hover:bg-foreground hover:text-background transition-colors rounded-none shrink-0"
-                  >
-                    APPLY
-                  </button>
-                </form>
-              </div>
-
-              {/* Information Lines */}
-              <div className="border-t border-neutral-200 dark:border-neutral-800 pt-6 space-y-1.5 text-xs text-muted-foreground">
-                <p>Complimentary returns within 14 days.</p>
-                <p>Every item is inspected before it ships.</p>
-              </div>
             </div>
           </div>
 
