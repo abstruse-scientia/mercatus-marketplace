@@ -6,6 +6,7 @@ import { useCartStore } from "../store/cartStore";
 import { Spinner } from "./ui/Spinner";
 import { EmptyState } from "./ui/EmptyState";
 import { ErrorState } from "./ui/ErrorState";
+import { ProductImage } from "./ui/ProductImage";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import { formatPrice } from "../utils/formatPrice";
 
@@ -125,27 +126,11 @@ export default function Cart() {
                 >
                   {/* Large Square Product Thumbnail (aspect-square, sharp 0px corners) */}
                   <div className="w-44 sm:w-52 md:w-60 aspect-square bg-neutral-100 dark:bg-neutral-900 shrink-0 overflow-hidden rounded-none flex items-center justify-center">
-                    {item.primaryImageUrl ? (
-                      <img
-                        src={item.primaryImageUrl}
-                        alt={item.name}
-                        className="w-full h-full object-cover mix-blend-multiply dark:mix-blend-normal"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-neutral-400 dark:text-neutral-600">
-                        <svg
-                          className="w-16 h-16 sm:w-20 sm:h-20"
-                          viewBox="0 0 64 64"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.25"
-                        >
-                          <circle cx="32" cy="32" r="22" />
-                          <circle cx="32" cy="32" r="14" />
-                          <circle cx="32" cy="32" r="7" />
-                        </svg>
-                      </div>
-                    )}
+                    <ProductImage
+                      src={item.primaryImageUrl}
+                      alt={item.name}
+                      className="mix-blend-multiply dark:mix-blend-normal"
+                    />
                   </div>
 
                   {/* Details Container (flex-col justify-between) */}

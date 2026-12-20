@@ -2,6 +2,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import type { CartItem } from "@/types";
 import { formatPrice } from "@/utils/formatPrice";
+import { ProductImage } from "@/components/ui/ProductImage";
 
 export interface OrderSummaryProps {
   items: CartItem[];
@@ -59,17 +60,11 @@ export default function OrderSummary({
               >
                 {/* 3:4 portrait thumbnail */}
                 <div className="w-16 aspect-[3/4] bg-neutral-100 dark:bg-neutral-900 shrink-0 overflow-hidden rounded-none border border-neutral-200 dark:border-neutral-800 flex items-center justify-center">
-                  {item.primaryImageUrl ? (
-                    <img
-                      src={item.primaryImageUrl}
-                      alt={item.name}
-                      className="w-full h-full object-cover mix-blend-multiply dark:mix-blend-normal"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-muted-foreground/40 text-[9px] uppercase tracking-widest">
-                      IMG
-                    </div>
-                  )}
+                  <ProductImage
+                    src={item.primaryImageUrl}
+                    alt={item.name}
+                    className="mix-blend-multiply dark:mix-blend-normal"
+                  />
                 </div>
 
                 <div className="flex-1 min-w-0 flex flex-col justify-between self-stretch py-0.5">

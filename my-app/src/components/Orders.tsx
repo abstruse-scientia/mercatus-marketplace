@@ -7,6 +7,7 @@ import { Package, AlertTriangle, Loader2 } from "lucide-react";
 import { Spinner } from "./ui/Spinner";
 import { EmptyState } from "./ui/EmptyState";
 import { ErrorState } from "./ui/ErrorState";
+import { ProductImage } from "./ui/ProductImage";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import { formatPrice } from "../utils/formatPrice";
 
@@ -243,15 +244,11 @@ export default function Orders() {
                             {/* Col 1 & 2: Thumbnail & Details */}
                             <div className="flex items-center gap-4 flex-1 min-w-0">
                               <div className="w-16 h-16 sm:w-20 sm:h-20 bg-secondary shrink-0 overflow-hidden flex items-center justify-center">
-                                {item.primaryImageUrl ? (
-                                  <img
-                                    src={item.primaryImageUrl}
-                                    alt={item.productName || "Product"}
-                                    className="w-full h-full object-cover mix-blend-multiply dark:mix-blend-normal"
-                                  />
-                                ) : (
-                                  <Package className="w-6 h-6 text-muted-foreground/40" />
-                                )}
+                                <ProductImage
+                                  src={item.primaryImageUrl}
+                                  alt={item.productName || "Product"}
+                                  className="mix-blend-multiply dark:mix-blend-normal"
+                                />
                               </div>
 
                               <div className="flex-1 min-w-0 space-y-1">
