@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { productsApi } from "../api/products.api";
 import type { CategorySummary, Product } from "../types";
 import ProductCard from "./ProductCard";
+import { ProductImage } from "./ui/ProductImage";
 import toast from "react-hot-toast";
 
 export default function Home() {
@@ -99,30 +100,11 @@ export default function Home() {
                 className="group block"
               >
                 <div className="aspect-[3/4] w-full overflow-hidden bg-[var(--muted)] m-0 p-0 border-0 shadow-none rounded-none flex items-center justify-center relative">
-                  {categoryImage ? (
-                    <img
-                      src={categoryImage}
-                      alt={cat.categoryName}
-                      className="w-full h-full object-cover origin-center transition-transform duration-[600ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <div className="text-foreground opacity-20">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="48"
-                        height="48"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-                        <circle cx="12" cy="13" r="3" />
-                      </svg>
-                    </div>
-                  )}
+                  <ProductImage
+                    src={categoryImage}
+                    alt={cat.categoryName}
+                    className="origin-center transition-transform duration-[600ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-[1.04]"
+                  />
                 </div>
                 <div className="flex justify-between items-baseline pt-[20px]">
                   <span className="text-[12px] font-medium tracking-[0.12em] uppercase">

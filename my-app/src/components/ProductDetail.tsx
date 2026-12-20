@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { formatPrice } from "../utils/formatPrice";
 import { Spinner } from "./ui/Spinner";
 import { ErrorState } from "./ui/ErrorState";
+import { ProductImage } from "./ui/ProductImage";
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -93,11 +94,11 @@ export default function ProductDetail() {
       <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
         {/* Product Image */}
         <div className="w-full md:w-1/2">
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-muted">
-            <img
+          <div className="relative aspect-square w-full overflow-hidden bg-muted">
+            <ProductImage
               src={product.primaryImageUrl}
               alt={product.name}
-              className="h-full w-full object-contain"
+              className="object-contain"
             />
           </div>
         </div>

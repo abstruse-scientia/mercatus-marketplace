@@ -4,6 +4,7 @@ import type { Product } from "@/types";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { formatPrice } from "@/utils/formatPrice";
+import { ProductImage } from "@/components/ui/ProductImage";
 
 interface ProductCardProps {
   product: Product;
@@ -33,10 +34,10 @@ export default function ProductCard({ product }: ProductCardProps) {
   return (
     <Link to={`/products/${product.id}`} className="group block">
       <div className="relative aspect-[4/3] sm:aspect-square bg-muted overflow-hidden rounded-[2px]">
-        <img
+        <ProductImage
           src={product.primaryImageUrl}
           alt={product.name}
-          className="object-cover w-full h-full transition-transform duration-[800ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-105"
+          className="transition-transform duration-[800ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-105"
         />
         {/* Subtle overlay on hover for premium feel */}
         <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/5 dark:group-hover:bg-white/5" />
