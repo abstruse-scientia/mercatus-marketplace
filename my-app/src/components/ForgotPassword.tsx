@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import axios from "axios";
 import { userApi } from "../api/user.api";
+import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -19,14 +21,16 @@ export default function ForgotPassword() {
     try {
       await userApi.forgotPassword(email.trim());
       setIsSubmitted(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       // For security and privacy, if email not found or general error, show appropriate message
-      if (err.response?.status === 404) {
+      if (axios.isAxiosError(err) && err.response?.status === 404) {
         setIsSubmitted(true);
       } else {
         setError(
-          err.response?.data?.message ||
+          getApiErrorMessage(
+            err,
             "Unable to process request. Please try again later."
+          )
         );
       }
     } finally {

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowLeft, CheckCircle2, AlertCircle } from "lucide-react";
 import { userApi } from "../api/user.api";
+import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -46,11 +47,13 @@ export default function ResetPassword() {
         newPassword,
       });
       setIsSuccess(true);
-    } catch (err: any) {
-      const message =
-        err.response?.data?.message ||
-        "Unable to reset password. The link may have expired or is invalid.";
-      setError(message);
+    } catch (err: unknown) {
+      setError(
+        getApiErrorMessage(
+          err,
+          "Unable to reset password. The link may have expired or is invalid."
+        )
+      );
     } finally {
       setIsLoading(false);
     }

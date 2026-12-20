@@ -31,8 +31,8 @@ export default function OrderConfirmation() {
       setShowCancelModal(false);
       const updatedOrder = await ordersApi.getOrderById(Number(orderId));
       setOrder(updatedOrder);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.errorMessage || "Failed to cancel order");
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, "Failed to cancel order"));
     } finally {
       setIsCancelling(false);
     }

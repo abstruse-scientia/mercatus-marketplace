@@ -147,14 +147,7 @@ export default function Checkout() {
       setIsAddressListExpanded(false);
       toast.success("Address added");
     } catch (error: unknown) {
-      const responseData = (
-        error as { response?: { data?: { errorMessage?: unknown } } }
-      )?.response?.data;
-      const errMessage =
-        typeof responseData?.errorMessage === "string"
-          ? responseData.errorMessage
-          : undefined;
-      toast.error(errMessage || "Failed to save address");
+      toast.error(getApiErrorMessage(error, "Failed to save address"));
     } finally {
       setIsSavingAddress(false);
     }
