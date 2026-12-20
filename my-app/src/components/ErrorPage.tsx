@@ -44,7 +44,7 @@ export default function ErrorPage() {
 
   return (
     <div
-      className="min-h-screen w-full bg-cover bg-center bg-no-repeat relative flex items-center p-6 sm:p-12 md:p-16 overflow-hidden"
+      className="min-h-screen w-full bg-[#1b1b1b] bg-cover bg-[position:75%_center] md:bg-center bg-no-repeat relative flex items-center p-6 sm:p-12 md:p-16 overflow-hidden"
       style={{
         backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.78) 50%, rgba(0,0,0,0.3) 100%), url(${errorImage})`,
       }}
