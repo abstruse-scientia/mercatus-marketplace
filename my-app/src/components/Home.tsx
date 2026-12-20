@@ -4,7 +4,6 @@ import { productsApi } from "../api/products.api";
 import type { CategorySummary, Product } from "../types";
 import ProductCard from "./ProductCard";
 import { ProductImage } from "./ui/ProductImage";
-import toast from "react-hot-toast";
 
 export default function Home() {
   const [categories, setCategories] = useState<CategorySummary[]>([]);
@@ -153,45 +152,6 @@ export default function Home() {
               No products found.
             </div>
           )}
-        </div>
-      </section>
-
-      {/* SECTION 4 — NEWSLETTER */}
-      <section className="px-4 md:px-6 py-12 md:py-20 border-b border-border flex flex-col md:flex-row justify-between items-start md:items-center gap-8 md:gap-16">
-        <div className="max-w-[400px]">
-          <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-foreground opacity-40 mb-[12px]">
-            Stay in the loop
-          </div>
-          <h2 className="text-[clamp(1.8rem,2.5vw,2.4rem)] font-normal tracking-[-0.02em] leading-[1.15] m-0">
-            New arrivals <br /> every week
-          </h2>
-        </div>
-
-        <div className="flex flex-col w-full md:w-auto flex-1 max-w-[440px]">
-          <form
-            className="flex border border-border rounded-none bg-card"
-            onSubmit={(e) => {
-              e.preventDefault();
-              toast.success("You have subscribed successfully!");
-              (e.target as HTMLFormElement).reset();
-            }}
-          >
-            <input
-              type="email"
-              placeholder="Your email address"
-              required
-              className="flex-1 px-[18px] py-[14px] bg-transparent border-none outline-none text-[13px] text-foreground placeholder:text-foreground placeholder:opacity-30"
-            />
-            <button
-              type="submit"
-              className="bg-foreground text-background border-none px-[24px] py-[14px] text-[12px] font-semibold tracking-[0.06em] uppercase rounded-none cursor-pointer transition-opacity hover:opacity-90 shrink-0"
-            >
-              Subscribe
-            </button>
-          </form>
-          <div className="text-[11px] text-foreground opacity-30 mt-[10px]">
-            No spam. Unsubscribe any time.
-          </div>
         </div>
       </section>
     </main>
