@@ -285,7 +285,7 @@ export default function Checkout() {
                 {addressesError && (
                   <div className="border border-destructive/30 bg-destructive/10 p-5 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <p className="text-xs font-medium text-destructive">
-                      Couldn&apos;t load addresses
+                      {addressesError}
                     </p>
                     <Button
                       type="button"
