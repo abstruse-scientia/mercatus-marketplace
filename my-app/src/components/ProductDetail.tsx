@@ -28,11 +28,20 @@ export default function ProductDetail() {
   }, []);
 
   const fetchProduct = useCallback(async () => {
+    const parsedId = id ? parseInt(id, 10) : NaN;
+    if (Number.isNaN(parsedId) || parsedId <= 0) {
+      if (mountedRef.current) {
+        setProduct(null);
+        setError(null);
+        setLoading(false);
+      }
+      return;
+    }
+
     try {
       setLoading(true);
       setError(null);
-      if (!id) throw new Error("No product ID provided");
-      const data = await productsApi.getProduct(parseInt(id, 10));
+      const data = await productsApi.getProduct(parsedId);
       if (mountedRef.current) {
         setProduct(data);
         setError(null);
@@ -65,9 +74,13 @@ export default function ProductDetail() {
       <div className="w-full px-4 md:px-6 py-20 text-center space-y-6">
         <ErrorState
           message={error || "Product not found"}
-          onRetry={() => {
-            void fetchProduct();
-          }}
+          onRetry={
+            error
+              ? () => {
+                  void fetchProduct();
+                }
+              : undefined
+          }
           className="px-0 py-0"
         />
         <Link

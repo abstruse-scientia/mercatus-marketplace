@@ -222,7 +222,7 @@ export default function ProductsPage() {
         )}
 
         {/* Minimalist Pagination */}
-        {productsPage && productsPage.totalPages > 1 && (
+        {!loadError && productsPage && productsPage.totalPages > 1 && (
           <div className="mt-16 flex items-center justify-center gap-6 font-mono text-sm tracking-wider">
             <button
               disabled={page === 0}
