@@ -124,8 +124,18 @@ apiClient.interceptors.response.use(
         return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError as AxiosError, null);
-        logout();
-        window.location.href = "/login";
+        const status = axios.isAxiosError(refreshError)
+          ? refreshError.response?.status
+          : undefined;
+        if (status !== undefined && status >= 400 && status < 500) {
+          useAuthStore.setState({
+            user: null,
+            jwtToken: null,
+            refreshToken: null,
+            isAuthenticated: false,
+          });
+          window.location.href = "/login";
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
