@@ -13,12 +13,6 @@ export const authApi = {
     );
     return response.data;
   },
-  refreshToken: async (token: string) => {
-    const response = await apiClient.post<LoginResponse>("/auth/refresh", {
-      refreshToken: token,
-    });
-    return response.data;
-  },
   logout: async () => {
     const response = await apiClient.post("/auth/logout");
     return response.data;
