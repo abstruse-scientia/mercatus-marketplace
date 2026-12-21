@@ -52,6 +52,11 @@ export default function Header() {
     setDesktopSearchOpen(false);
   }, [location.pathname, location.search, location.hash]);
 
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
   // Focus input when search panel opens and close on Escape
   useEffect(() => {
     if (!desktopSearchOpen) return;
