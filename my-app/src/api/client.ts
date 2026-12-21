@@ -106,9 +106,13 @@ apiClient.interceptors.response.use(
       }
 
       try {
-        const { data } = await axios.post(`${BASE_URL}/auth/refresh`, {
-          refreshToken: refreshToken,
-        }); //  API request for new refresh token succeeds
+        const { data } = await axios.post(
+          `${BASE_URL}/auth/refresh`,
+          {
+            refreshToken: refreshToken,
+          },
+          { timeout: 15000 },
+        ); //  API request for new refresh token succeeds
 
         const newJwtToken = data.jwtToken;
         const newRefreshToken = data.refreshToken;
