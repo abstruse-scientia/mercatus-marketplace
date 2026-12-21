@@ -27,7 +27,9 @@ export default function ProductsPage() {
   // URL States
   const category = searchParams.get("category") || "all";
   const search = searchParams.get("search") || "";
-  const page = parseInt(searchParams.get("page") || "0", 10);
+  const rawPage = searchParams.get("page");
+  const parsedPage = rawPage && /^\d+$/.test(rawPage) ? Number(rawPage) : 0;
+  const page = Number.isSafeInteger(parsedPage) ? parsedPage : 0;
   const sort = searchParams.get("sort") || "createdAt,desc";
 
   const [categories, setCategories] = useState<string[]>([]);
