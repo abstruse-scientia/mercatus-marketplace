@@ -228,7 +228,11 @@ export default function ProductsPage() {
           <div className="mt-16 flex items-center justify-center gap-6 font-mono text-sm tracking-wider">
             <button
               disabled={page === 0}
-              onClick={() => updateParams({ page: (page - 1).toString() })}
+              onClick={() =>
+                updateParams({
+                  page: Math.min(page - 1, productsPage.totalPages - 1).toString(),
+                })
+              }
               className="hover:opacity-100 opacity-60 disabled:opacity-30 disabled:cursor-not-allowed transition-opacity uppercase"
             >
               {"< PREV"}
@@ -247,7 +251,7 @@ export default function ProductsPage() {
             </div>
 
             <button
-              disabled={page === productsPage.totalPages - 1}
+              disabled={page >= productsPage.totalPages - 1}
               onClick={() => updateParams({ page: (page + 1).toString() })}
               className="hover:opacity-100 opacity-60 disabled:opacity-30 disabled:cursor-not-allowed transition-opacity uppercase"
             >
