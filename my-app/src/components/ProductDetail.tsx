@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import axios from "axios";
 import { productsApi } from "../api/products.api";
 import type { Product } from "../types";
 import { useCartStore } from "@/store/cartStore";
@@ -46,9 +47,14 @@ export default function ProductDetail() {
         setProduct(data);
         setError(null);
       }
-    } catch {
+    } catch (err: unknown) {
       if (mountedRef.current) {
-        setError("Failed to load product details.");
+        if (axios.isAxiosError(err) && err.response?.status === 404) {
+          setProduct(null);
+          setError(null);
+        } else {
+          setError("Failed to load product details.");
+        }
       }
     } finally {
       if (mountedRef.current) {
