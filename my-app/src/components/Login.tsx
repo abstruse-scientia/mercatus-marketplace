@@ -4,7 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
-import cameraPic from "../assets/images/camera-pic.jpg";
+import loginPagePic from "../assets/login-page-pic.jpg";
 import { useAuthStore } from "../store/authStore";
 import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 
@@ -41,19 +41,17 @@ export default function Login() {
   };
 
   return (
-    <main className="w-full px-4 md:px-6 py-12">
-      <section className="card-modern mx-auto w-full max-w-5xl grid min-h-[580px] md:grid-cols-[2.5fr_2.75fr] overflow-hidden">
-        {/* Left: Image (larger, elongated) */}
-        <div className="hidden md:block relative bg-muted/20">
-          <img
-            src={cameraPic}
-            alt="Vintage camera in grass"
-            className="h-full w-full object-cover"
-          />
-        </div>
+    <main className="w-full min-h-[calc(100vh-3.5rem)] grid grid-cols-1 md:grid-cols-2">
+      <div className="hidden md:block relative bg-muted">
+        <img
+          src={loginPagePic}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+      </div>
 
-        {/* Right: Form */}
-        <div className="flex flex-col justify-center gap-8 p-8 md:p-12">
+      <div className="flex items-center justify-center px-4 sm:px-8 py-12">
+        <div className="w-full max-w-sm flex flex-col gap-6 sm:gap-8">
           <div className="space-y-1">
             <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
               Welcome back
@@ -134,7 +132,7 @@ export default function Login() {
             </p>
           </form>
         </div>
-      </section>
+      </div>
     </main>
   );
 }
