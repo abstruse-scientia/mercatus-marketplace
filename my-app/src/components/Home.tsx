@@ -125,7 +125,7 @@ export default function Home() {
       </section>
 
       {/* SECTION 3 — FEATURED PICKS */}
-      <section className="px-4 md:px-6 pt-12 md:pt-20 pb-12 md:pb-24 border-b border-border">
+      <section className="px-4 md:px-6 pt-12 md:pt-20 pb-12 md:pb-24">
         <div className="flex justify-between items-baseline">
           <div>
             <div className="text-[11px] font-medium tracking-[0.14em] uppercase text-foreground opacity-40 mb-[8px]">
