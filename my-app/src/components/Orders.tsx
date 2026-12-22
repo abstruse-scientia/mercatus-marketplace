@@ -65,31 +65,31 @@ export default function Orders() {
   };
 
   const renderBadge = (order: OrderSummary) => {
-    const isCancelled = order.orderStatus === "CANCELLED";
-    if (isCancelled) {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-destructive/20 bg-destructive/5 text-destructive text-[10px] font-medium tracking-wide">
-          <span className="w-1 h-1 rounded-full bg-destructive"></span>
-          CANCELLED
-        </span>
-      );
-    }
-    if (order.orderStatus === "CREATED") {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-amber-500/20 bg-amber-500/5 text-amber-600 dark:text-amber-400 text-[10px] font-medium tracking-wide">
-          <span className="w-1 h-1 rounded-full bg-amber-500"></span>
-          PENDING PAYMENT
-        </span>
-      );
-    }
+    const label =
+      order.orderStatus === "CANCELLED"
+        ? "CANCELLED"
+        : order.orderStatus === "CREATED"
+          ? "PENDING PAYMENT"
+          : order.orderStatus === "SHIPPED"
+            ? "IN TRANSIT"
+            : order.orderStatus === "DELIVERED"
+              ? "DELIVERED"
+              : order.orderStatus === "RETURNED"
+                ? "RETURNED"
+                : "CONFIRMED";
+
+    const colorClass =
+      order.orderStatus === "CANCELLED"
+        ? "text-red-700 dark:text-red-400 border-current"
+        : order.orderStatus === "CONFIRMED" || order.orderStatus === "DELIVERED"
+          ? "text-green-700 dark:text-green-400 border-current"
+          : "border-foreground/30 text-foreground";
+
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium tracking-wide">
-        <span className="w-1 h-1 rounded-full bg-emerald-500"></span>
-        {order.orderStatus === "SHIPPED"
-          ? "DISPATCHED"
-          : order.orderStatus === "DELIVERED"
-            ? "DELIVERED"
-            : "CONFIRMED"}
+      <span
+        className={`inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border text-[10px] font-semibold uppercase tracking-wide shrink-0 ${colorClass}`}
+      >
+        {label}
       </span>
     );
   };
@@ -196,40 +196,80 @@ export default function Orders() {
                     key={order.id}
                     className="bg-card border border-border rounded-none shadow-none"
                   >
-                    {/* Card Header (Grouped Order Meta | Placed | Total on Left, Button on Right) */}
-                    <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted/5">
-                      <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1 text-xs">
-                        <span className="sm:w-[220px] shrink-0 font-mono font-bold uppercase tracking-wider text-foreground">
-                          Order #{order.orderReference.toUpperCase()}
-                        </span>
-                        <span className="text-border hidden sm:inline">|</span>
-                        <span className="sm:w-[160px] shrink-0 text-muted-foreground">
+                    {/* Card Header */}
+                    <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-border bg-muted/5">
+                      {/* Phone layout (< sm): 3 rows */}
+                      <div className="flex flex-col gap-1.5 sm:hidden text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-bold uppercase tracking-wider text-foreground truncate">
+                            Order #{order.orderReference.toUpperCase()}
+                          </span>
+                          {renderBadge(order)}
+                        </div>
+                        <div className="text-muted-foreground">
                           Placed {formattedDate}
-                        </span>
-                        <span className="text-border hidden sm:inline">|</span>
-                        <span className="sm:w-[130px] shrink-0 font-bold text-foreground">
-                          Total {formatPrice(order.totalAmount)}
-                        </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <span className="font-bold text-foreground">
+                            Total {formatPrice(order.totalAmount)}
+                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {order.orderStatus === "CREATED" &&
+                            order.orderPaymentStatus === "PENDING" && (
+                              <button
+                                type="button"
+                                onClick={() => setOrderToCancel(order)}
+                                className="inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border border-current text-red-700 dark:text-red-400 text-[10px] font-semibold uppercase tracking-wide hover:opacity-75 transition-opacity shrink-0 cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            )}
+                            <Link
+                              to={`/orders/${order.id}`}
+                              className="inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border border-foreground bg-foreground text-background text-[10px] font-semibold uppercase tracking-wide hover:bg-background hover:text-foreground transition-colors shrink-0"
+                            >
+                              View →
+                            </Link>
+                          </div>
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-3 self-start sm:self-auto">
-                        {order.orderStatus === "CREATED" &&
-                        order.orderPaymentStatus === "PENDING" && (
-                          <button
-                            type="button"
-                            onClick={() => setOrderToCancel(order)}
-                            className="px-3 py-1.5 border border-destructive/30 text-destructive rounded-none text-xs font-bold uppercase tracking-wider hover:bg-destructive/10 transition-colors"
-                          >
-                            Cancel
-                          </button>
-                        )}
+                      {/* Desktop layout (sm+) */}
+                      <div className="hidden sm:flex sm:items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                          <span className="sm:w-[220px] shrink-0 font-mono font-bold uppercase tracking-wider text-foreground">
+                            Order #{order.orderReference.toUpperCase()}
+                          </span>
+                          <span className="text-border">|</span>
+                          <span className="sm:w-[160px] shrink-0 text-muted-foreground">
+                            Placed {formattedDate}
+                          </span>
+                          <span className="text-border">|</span>
+                          <span className="sm:w-[130px] shrink-0 font-bold text-foreground">
+                            Total {formatPrice(order.totalAmount)}
+                          </span>
+                        </div>
 
-                        <Link
-                          to={`/orders/${order.id}`}
-                          className="inline-flex items-center justify-center px-4 py-2 border border-foreground bg-foreground text-background rounded-none text-xs font-bold tracking-widest uppercase hover:bg-background hover:text-foreground transition-colors"
-                        >
-                          View →
-                        </Link>
+                        <div className="flex items-center justify-end gap-2 shrink-0">
+                          {renderBadge(order)}
+                          {order.orderStatus === "CREATED" &&
+                          order.orderPaymentStatus === "PENDING" && (
+                            <button
+                              type="button"
+                              onClick={() => setOrderToCancel(order)}
+                              className="inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border border-current text-red-700 dark:text-red-400 text-[10px] font-semibold uppercase tracking-wide hover:opacity-75 transition-opacity shrink-0 cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          )}
+
+                          <Link
+                            to={`/orders/${order.id}`}
+                            className="inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border border-foreground bg-foreground text-background text-[10px] font-semibold uppercase tracking-wide hover:bg-background hover:text-foreground transition-colors shrink-0"
+                          >
+                            View →
+                          </Link>
+                        </div>
                       </div>
                     </div>
 
@@ -263,14 +303,6 @@ export default function Orders() {
                                 </p>
                               </div>
                             </div>
-
-                            {/* Status */}
-                            <div className="shrink-0 flex flex-col gap-1 items-start md:min-w-[130px]">
-                              <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground">
-                                Status
-                              </span>
-                              {renderBadge(order)}
-                            </div>
                           </div>
                         ))
                       ) : (
@@ -285,13 +317,6 @@ export default function Orders() {
                                 Details available on the order page.
                               </p>
                             </div>
-                          </div>
-
-                          <div className="shrink-0 flex flex-col gap-1 items-start md:min-w-[130px]">
-                            <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground">
-                              Status
-                            </span>
-                            {renderBadge(order)}
                           </div>
                         </div>
                       )}

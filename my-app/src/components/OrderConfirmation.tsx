@@ -223,29 +223,6 @@ export default function OrderConfirmation() {
                     ? "Razorpay / Online Payment"
                     : "Standard Payment"}
                 </p>
-                <div className="flex items-center gap-2 pt-1">
-                  <span className="text-muted-foreground">Status:</span>
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-medium tracking-wide ${
-                      order.orderPaymentStatus === "SUCCESS"
-                        ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400"
-                        : order.orderPaymentStatus === "FAILED"
-                          ? "border-destructive/20 bg-destructive/5 text-destructive"
-                          : "border-amber-500/20 bg-amber-500/5 text-amber-600 dark:text-amber-400"
-                    }`}
-                  >
-                    <span
-                      className={`w-1 h-1 rounded-full ${
-                        order.orderPaymentStatus === "SUCCESS"
-                          ? "bg-emerald-500"
-                          : order.orderPaymentStatus === "FAILED"
-                            ? "bg-destructive"
-                            : "bg-amber-500"
-                      }`}
-                    ></span>
-                    {order.orderPaymentStatus}
-                  </span>
-                </div>
               </div>
             </div>
 
@@ -280,41 +257,39 @@ export default function OrderConfirmation() {
           
           {/* Status Banner at the top of the box */}
           <div className="p-4 sm:p-5 border-b border-border bg-muted/10">
-            {isCancelled ? (
-              <div>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-destructive/20 bg-destructive/5 text-destructive text-[10px] font-bold tracking-wider mb-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-destructive"></span>
-                  CANCELLED
-                </span>
-                <p className="text-xs text-muted-foreground">
-                  Your order was cancelled on {shortDate}.
-                </p>
-              </div>
-            ) : isPending ? (
-              <div>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-amber-500/20 bg-amber-500/5 text-amber-600 dark:text-amber-400 text-[10px] font-bold tracking-wider mb-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  PENDING PAYMENT
-                </span>
-                <p className="text-xs text-muted-foreground">
-                  Payment is pending for this order.
-                </p>
-              </div>
-            ) : (
-              <div>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold tracking-wider mb-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                  {order.orderStatus === "SHIPPED"
-                    ? "IN TRANSIT"
-                    : order.orderStatus === "DELIVERED"
-                      ? "DELIVERED"
-                      : "CONFIRMED"}
-                </span>
-                <p className="text-xs text-muted-foreground">
-                  Your order was confirmed on {shortDate}.
-                </p>
-              </div>
-            )}
+            <div>
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded-none border text-[10px] font-semibold uppercase tracking-wide shrink-0 mb-1 ${
+                  order.orderStatus === "CANCELLED"
+                    ? "text-red-700 dark:text-red-400 border-current"
+                    : order.orderStatus === "CONFIRMED" ||
+                        order.orderStatus === "DELIVERED"
+                      ? "text-green-700 dark:text-green-400 border-current"
+                      : "border-foreground/30 text-foreground"
+                }`}
+              >
+                {isCancelled
+                  ? "CANCELLED"
+                  : isPending
+                    ? "PENDING PAYMENT"
+                    : order.orderStatus === "SHIPPED"
+                      ? "IN TRANSIT"
+                      : order.orderStatus === "DELIVERED"
+                        ? "DELIVERED"
+                        : order.orderStatus === "RETURNED"
+                          ? "RETURNED"
+                          : "CONFIRMED"}
+              </span>
+              <p className="text-xs text-muted-foreground">
+                {isCancelled
+                  ? `Your order was cancelled on ${shortDate}.`
+                  : isPending
+                    ? "Payment is pending for this order."
+                    : order.orderStatus === "RETURNED"
+                      ? "This order was returned."
+                      : `Your order was confirmed on ${shortDate}.`}
+              </p>
+            </div>
           </div>
 
           {/* Vertical List of Purchased Items */}
