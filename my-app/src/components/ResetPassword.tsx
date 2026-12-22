@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, ArrowLeft, CheckCircle2, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, AlertCircle } from "lucide-react";
 import { userApi } from "../api/user.api";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 
@@ -86,7 +86,7 @@ export default function ResetPassword() {
         <div className="my-auto py-6 sm:py-8">
           {/* Error Message */}
           {error && (
-            <div className="mb-5 p-3 rounded-lg bg-destructive/10 text-destructive text-xs text-center font-medium flex items-center justify-center gap-1.5">
+            <div className="mb-5 p-3 rounded-none border border-current text-red-700 dark:text-red-400 text-xs text-center font-medium flex items-center justify-center gap-1.5">
               <AlertCircle className="size-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -108,9 +108,9 @@ export default function ResetPassword() {
           ) : isSuccess ? (
             /* Case 2: Success State */
             <div className="space-y-5 text-center">
-              <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="size-6" />
-              </div>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-none border border-current text-green-700 dark:text-green-400 text-[10px] font-semibold uppercase tracking-wide">
+                PASSWORD UPDATED
+              </span>
               <p className="text-xs sm:text-sm text-muted-foreground">
                 You can now sign in with your new password.
               </p>
