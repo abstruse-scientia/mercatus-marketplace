@@ -28,54 +28,51 @@ export default function ErrorPage() {
       statusMessage =
         "An internal server error occurred while processing your request. Please try again later.";
     }
-  } else if (error instanceof Error) {
+  } else if (
+    error instanceof Error ||
+    (error && typeof error === "object" && "message" in error)
+  ) {
     statusCode = 500;
     statusTitle = "Unexpected Application Error";
     statusMessage =
-      error.message ||
       "An unexpected error interrupted your session. Please try reloading the page.";
-  } else if (error && typeof error === "object" && "message" in error) {
-    statusCode = 500;
-    statusTitle = "Unexpected Application Error";
-    statusMessage = String((error as any).message);
   }
 
   const is404 = statusCode === 404;
 
   return (
     <div
-      className="min-h-screen w-full bg-[#1b1b1b] bg-cover bg-[position:75%_center] md:bg-center bg-no-repeat relative flex items-center p-6 sm:p-12 md:p-16 overflow-hidden"
+      className="min-h-screen w-full bg-black bg-cover bg-[position:75%_center] md:bg-center bg-no-repeat relative flex items-center p-6 sm:p-12 md:p-16 overflow-hidden"
       style={{
-        backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.78) 50%, rgba(0,0,0,0.3) 100%), url(${errorImage})`,
+        backgroundImage: `url(${errorImage})`,
       }}
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/50 via-45% to-transparent"
+      />
       <div className="max-w-xl relative z-10 w-full space-y-6">
-        {/* Error Code */}
-        <div className="space-y-1">
-          <span className="text-xs uppercase tracking-widest text-zinc-400">
+        <div className="flex flex-col gap-3">
+          <span className="text-xs uppercase tracking-widest text-white/60">
             System Status
           </span>
-          <h1 className="text-6xl sm:text-7xl md:text-8xl font-black text-destructive leading-none tracking-tight">
+          <h1 className="-ml-1 text-6xl sm:text-7xl md:text-8xl font-black text-red-500 leading-none tracking-tight">
             {statusCode}
           </h1>
-        </div>
-
-        {/* Title & Dynamic Error Message Slot */}
-        <div className="space-y-2">
           <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
             {statusTitle}
           </h2>
-          <p className="text-zinc-300 text-sm leading-relaxed max-w-lg break-words">
+          <p className="text-white/80 text-sm leading-relaxed max-w-lg break-words">
             {statusMessage}
           </p>
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-3">
           <Button
             asChild
             size="lg"
-            className="bg-white text-zinc-900 hover:bg-zinc-100 rounded-lg shadow-lg font-medium"
+            className="bg-white text-black hover:bg-white/90 font-medium"
           >
             <Link to="/home" className="inline-flex items-center gap-2">
               <Home className="w-4 h-4" />
@@ -88,7 +85,7 @@ export default function ErrorPage() {
               asChild
               variant="outline"
               size="lg"
-              className="border-zinc-700 bg-zinc-900/60 hover:bg-zinc-800 text-white rounded-lg shadow-lg inline-flex items-center gap-2"
+              className="border-white/30 bg-black/60 hover:bg-white/10 hover:text-white text-white inline-flex items-center gap-2"
             >
               <Link to="/products" className="inline-flex items-center gap-2">
                 <ArrowLeft className="w-4 h-4" />
@@ -100,7 +97,7 @@ export default function ErrorPage() {
               variant="outline"
               size="lg"
               onClick={() => window.location.reload()}
-              className="border-zinc-700 bg-zinc-900/60 hover:bg-zinc-800 text-white rounded-lg shadow-lg inline-flex items-center gap-2 cursor-pointer"
+              className="border-white/30 bg-black/60 hover:bg-white/10 hover:text-white text-white inline-flex items-center gap-2 cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               Reload Page
