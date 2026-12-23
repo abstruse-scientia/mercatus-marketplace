@@ -52,10 +52,10 @@ export default function ErrorPage() {
       <div className="max-w-xl relative z-10 w-full space-y-6">
         {/* Error Code */}
         <div className="space-y-1">
-          <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">
+          <span className="text-xs uppercase tracking-widest text-zinc-400">
             System Status
           </span>
-          <h1 className="text-6xl sm:text-7xl md:text-8xl font-black text-destructive font-mono leading-none tracking-tight">
+          <h1 className="text-6xl sm:text-7xl md:text-8xl font-black text-destructive leading-none tracking-tight">
             {statusCode}
           </h1>
         </div>
@@ -65,7 +65,7 @@ export default function ErrorPage() {
           <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
             {statusTitle}
           </h2>
-          <p className="text-zinc-300 font-mono text-sm leading-relaxed max-w-lg break-words">
+          <p className="text-zinc-300 text-sm leading-relaxed max-w-lg break-words">
             {statusMessage}
           </p>
         </div>

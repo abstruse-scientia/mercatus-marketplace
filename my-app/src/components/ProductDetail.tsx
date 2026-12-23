@@ -136,7 +136,7 @@ export default function ProductDetail() {
             {formatPrice(product.price)}
           </div>
 
-          <div className="prose prose-sm sm:prose-base dark:prose-invert text-foreground/80 mb-8">
+          <div className="prose prose-sm sm:prose-base dark:prose-invert max-w-2xl text-foreground/80 mb-8">
             <p>{product.description}</p>
           </div>
 

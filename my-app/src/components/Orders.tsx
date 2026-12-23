@@ -156,7 +156,7 @@ export default function Orders() {
 
             <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground pb-2 sm:pb-0">
               Lifetime Spend:{" "}
-              <span className="font-extrabold text-foreground ml-1">
+              <span className="font-extrabold tabular-nums text-foreground ml-1">
                 {formatPrice(lifetimeTotal)}
               </span>
             </div>
@@ -201,7 +201,7 @@ export default function Orders() {
                       {/* Phone layout (< sm): 3 rows */}
                       <div className="flex flex-col gap-1.5 sm:hidden text-xs">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono font-bold uppercase tracking-wider text-foreground truncate">
+                          <span className="font-bold uppercase tracking-wider tabular-nums text-foreground truncate">
                             Order #{order.orderReference.toUpperCase()}
                           </span>
                           {renderBadge(order)}
@@ -210,7 +210,7 @@ export default function Orders() {
                           Placed {formattedDate}
                         </div>
                         <div className="flex items-center justify-between gap-2 pt-0.5">
-                          <span className="font-bold text-foreground">
+                          <span className="font-bold tabular-nums text-foreground">
                             Total {formatPrice(order.totalAmount)}
                           </span>
                           <div className="flex items-center gap-2 shrink-0">
@@ -237,7 +237,7 @@ export default function Orders() {
                       {/* Desktop layout (sm+) */}
                       <div className="hidden sm:flex sm:items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                          <span className="sm:w-[220px] shrink-0 font-mono font-bold uppercase tracking-wider text-foreground">
+                          <span className="sm:w-[220px] shrink-0 font-bold uppercase tracking-wider tabular-nums text-foreground">
                             Order #{order.orderReference.toUpperCase()}
                           </span>
                           <span className="text-border">|</span>
@@ -245,7 +245,7 @@ export default function Orders() {
                             Placed {formattedDate}
                           </span>
                           <span className="text-border">|</span>
-                          <span className="sm:w-[130px] shrink-0 font-bold text-foreground">
+                          <span className="sm:w-[130px] shrink-0 font-bold tabular-nums text-foreground">
                             Total {formatPrice(order.totalAmount)}
                           </span>
                         </div>
@@ -339,11 +339,11 @@ export default function Orders() {
                 <button
                   disabled={page === 0}
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
-                  className="text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors font-mono"
+                  className="text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   ←
                 </button>
-                <div className="flex gap-3 font-mono font-bold">
+                <div className="flex gap-3 font-bold tabular-nums">
                   {Array.from({ length: totalPages }).map((_, i) => (
                     <button
                       key={i}
@@ -361,7 +361,7 @@ export default function Orders() {
                 <button
                   disabled={page >= totalPages - 1}
                   onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                  className="text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors font-mono"
+                  className="text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   →
                 </button>

@@ -155,7 +155,7 @@ export default function OrderConfirmation() {
                 Ordered on <strong className="text-foreground font-semibold">{formattedDate}</strong>
               </span>
               <span className="text-border">|</span>
-              <span className="font-mono font-bold uppercase tracking-wider text-foreground">
+              <span className="font-bold uppercase tracking-wider tabular-nums text-foreground">
                 Order #{orderRef}
               </span>
             </div>
@@ -234,7 +234,7 @@ export default function OrderConfirmation() {
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between items-center text-muted-foreground">
                   <span>Item(s) Subtotal:</span>
-                  <span className="text-foreground font-medium">
+                  <span className="text-foreground font-medium tabular-nums">
                     {formatPrice(subtotal)}
                   </span>
                 </div>
@@ -242,7 +242,7 @@ export default function OrderConfirmation() {
                   <span className="font-bold uppercase tracking-wider text-foreground text-xs">
                     Grand Total:
                   </span>
-                  <span className="text-base font-black tracking-tight text-foreground">
+                  <span className="text-base font-black tracking-tight tabular-nums text-foreground">
                     {formatPrice(total)}
                   </span>
                 </div>
@@ -316,7 +316,7 @@ export default function OrderConfirmation() {
                     >
                       {item.productName}
                     </Link>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs tabular-nums text-muted-foreground">
                       Qty: {item.quantity} <span className="mx-1.5 text-border">|</span> {formatPrice(item.unitPrice)}
                     </p>
                   </div>

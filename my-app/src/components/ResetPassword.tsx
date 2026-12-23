@@ -68,7 +68,7 @@ export default function ResetPassword() {
         
         {/* Top Header */}
         <div className="text-center space-y-2.5 pt-1 sm:pt-2">
-          <h1 className="text-xl sm:text-[22px] font-bold tracking-wider text-foreground uppercase">
+          <h1 className="heading-page text-foreground">
             {isSuccess
               ? "Password Reset Complete"
               : !token

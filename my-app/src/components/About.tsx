@@ -33,7 +33,7 @@ export default function About() {
                 Our Story
               </h2>
             </div>
-            <p className="text-foreground/75 leading-relaxed">
+            <p className="max-w-2xl text-foreground/75 leading-relaxed">
               Born from a love of craftsmanship and the timeless look of film,
               Mercatus started as a weekend project and grew into a marketplace.
               We source, restore, and test every item so you can focus on making
@@ -50,7 +50,7 @@ export default function About() {
             <Shield className="h-5 w-5" />
             <h3 className="heading-section">Quality & Assurance</h3>
           </div>
-          <p className="mt-2 text-foreground/70">
+          <p className="mt-2 max-w-2xl text-foreground/70">
             Each product is graded, cleaned, and tested. Transparent condition
             notes and accurate photos come standard.
           </p>
@@ -60,7 +60,7 @@ export default function About() {
             <Users className="h-5 w-5" />
             <h3 className="heading-section">Community First</h3>
           </div>
-          <p className="mt-2 text-foreground/70">
+          <p className="mt-2 max-w-2xl text-foreground/70">
             We support local repair techs and educators, and we reinvest in
             programs that keep film alive.
           </p>
@@ -70,7 +70,7 @@ export default function About() {
             <Leaf className="h-5 w-5" />
             <h3 className="heading-section">Sustainable by Design</h3>
           </div>
-          <p className="mt-2 text-foreground/70">
+          <p className="mt-2 max-w-2xl text-foreground/70">
             Extending the life of well‑made gear reduces waste and honors the
             materials and makers behind them.
           </p>
@@ -80,7 +80,7 @@ export default function About() {
             <Globe2 className="h-5 w-5" />
             <h3 className="heading-section">Global Access</h3>
           </div>
-          <p className="mt-2 text-foreground/70">
+          <p className="mt-2 max-w-2xl text-foreground/70">
             We ship worldwide and share knowledge openly so anyone can step into
             film with confidence.
           </p>
@@ -92,7 +92,7 @@ export default function About() {
         <div className="card-modern p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 ">
           <div>
             <h4 className="text-lg font-semibold">Have questions?</h4>
-            <p className="text-foreground/70">
+            <p className="max-w-2xl text-foreground/70">
               Reach out and we’ll help you pick the right kit.
             </p>
           </div>

@@ -120,7 +120,7 @@ export default function ProductsPage() {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] w-full flex-col items-center justify-center gap-3 bg-background px-4 md:px-6 py-20">
         <Spinner />
-        <div className="font-mono text-sm tracking-widest text-foreground">
+        <div className="text-sm tracking-widest text-foreground">
           {"> ESTABLISHING ARCHIVE CONNECTION..."}
         </div>
       </div>
@@ -134,7 +134,7 @@ export default function ProductsPage() {
       {/* Top-Level Control Board */}
       <div className="w-full mb-12">
         <div className="mb-8">
-          <nav className="font-mono text-[10px] uppercase tracking-widest opacity-60 mb-4">
+          <nav className="text-[10px] uppercase tracking-widest opacity-60 mb-4">
             <Link to="/home" className="hover:opacity-100 transition-opacity">
               HOME
             </Link>{" "}
@@ -170,7 +170,7 @@ export default function ProductsPage() {
             <span className="font-bold text-foreground">"{search}"</span>
             <button
               onClick={() => updateParams({ search: null, category: "all", page: "0" })}
-              className="ml-auto text-xs uppercase font-mono tracking-wider underline hover:text-foreground text-muted-foreground cursor-pointer"
+              className="ml-auto text-xs uppercase tracking-wider underline hover:text-foreground text-muted-foreground cursor-pointer"
             >
               Clear search
             </button>
@@ -179,7 +179,7 @@ export default function ProductsPage() {
 
         <div className="flex items-center gap-4 pb-4 border-b border-border/40">
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center gap-2 bg-transparent border-none text-xs font-mono uppercase focus:ring-0 cursor-pointer outline-none text-foreground/80 hover:text-foreground transition-colors">
+            <DropdownMenuTrigger className="flex items-center gap-2 bg-transparent border-none text-xs uppercase focus:ring-0 cursor-pointer outline-none text-foreground/80 hover:text-foreground transition-colors">
               {SORT_OPTIONS.find((opt) => opt.value === sort)?.label || "SORT BY"}
               <ChevronDown className="h-4 w-4" />
             </DropdownMenuTrigger>
@@ -188,7 +188,7 @@ export default function ProductsPage() {
                 <DropdownMenuItem
                   key={opt.value}
                   onClick={() => updateParams({ sort: opt.value, page: "0" })}
-                  className="cursor-pointer rounded-none py-2.5 px-3 text-xs font-mono uppercase tracking-wider"
+                  className="cursor-pointer rounded-none py-2.5 px-3 text-xs uppercase tracking-wider"
                 >
                   {opt.label}
                 </DropdownMenuItem>
@@ -225,7 +225,7 @@ export default function ProductsPage() {
 
         {/* Minimalist Pagination */}
         {!loadError && productsPage && productsPage.totalPages > 1 && (
-          <div className="mt-16 flex items-center justify-center gap-6 font-mono text-sm tracking-wider">
+          <div className="mt-16 flex items-center justify-center gap-6 text-sm tracking-wider">
             <button
               disabled={page === 0}
               onClick={() =>
@@ -238,7 +238,7 @@ export default function ProductsPage() {
               {"< PREV"}
             </button>
 
-            <div className="flex gap-4">
+            <div className="flex gap-4 tabular-nums">
               {Array.from({ length: productsPage.totalPages }).map((_, i) => (
                 <button
                   key={i}
