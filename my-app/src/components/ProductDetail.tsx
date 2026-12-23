@@ -6,6 +6,7 @@ import type { Product } from "../types";
 import { useCartStore } from "@/store/cartStore";
 import toast from "react-hot-toast";
 import { formatPrice } from "../utils/formatPrice";
+import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import { Spinner } from "./ui/Spinner";
 import { ErrorState } from "./ui/ErrorState";
 import { ProductImage } from "./ui/ProductImage";
@@ -19,6 +20,7 @@ export default function ProductDetail() {
 
   const [isAdding, setIsAdding] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
+  const cartItems = useCartStore((state) => state.cart?.items) || [];
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -99,6 +101,8 @@ export default function ProductDetail() {
     );
   }
 
+  const isInCart = cartItems.some((item) => item.productId === product.id);
+
   return (
     <div className="w-full px-4 md:px-6 py-8">
       <div className="mb-6">
@@ -158,21 +162,22 @@ export default function ProductDetail() {
             </div>
 
             <button
-              disabled={isAdding}
+              type="button"
+              disabled={isAdding || isInCart}
               onClick={async () => {
                 try {
                   setIsAdding(true);
                   await addItem(product.id, quantity);
                   toast.success(`Added ${quantity} ${product.name} to cart`);
-                } catch {
-                  toast.error("Failed to add to cart");
+                } catch (err: unknown) {
+                  toast.error(getApiErrorMessage(err, "Failed to add to cart"));
                 } finally {
                   setIsAdding(false);
                 }
               }}
-              className="flex-1 rounded-none bg-foreground px-8 py-3 text-base font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50 sm:flex-none"
+              className="flex-1 rounded-none bg-foreground px-8 py-3 text-base font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed sm:flex-none"
             >
-              {isAdding ? "Adding..." : "Add to Cart"}
+              {isAdding ? "Adding..." : isInCart ? "In Cart" : "Add to Cart"}
             </button>
           </div>
         </div>
