@@ -11,6 +11,44 @@ import { ProductImage } from "./ui/ProductImage";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import { formatPrice } from "../utils/formatPrice";
 
+const RED_BADGE = "text-red-700 dark:text-red-400 border-current";
+const GREEN_BADGE = "text-green-700 dark:text-green-400 border-current";
+const NEUTRAL_BADGE = "border-foreground/30 text-foreground";
+
+function getOrderBadgeDisplay(order: OrderSummary): {
+  label: string;
+  colorClass: string;
+} {
+  if (order.orderStatus === "CANCELLED") {
+    return { label: "CANCELLED", colorClass: RED_BADGE };
+  }
+  if (order.orderStatus === "CREATED") {
+    switch (order.orderPaymentStatus) {
+      case "PENDING":
+        return { label: "PENDING PAYMENT", colorClass: NEUTRAL_BADGE };
+      case "FAILED":
+        return { label: "PAYMENT FAILED", colorClass: RED_BADGE };
+      case "CANCELLED":
+        return { label: "PAYMENT CANCELLED", colorClass: RED_BADGE };
+      case "REFUNDED":
+        return { label: "REFUNDED", colorClass: NEUTRAL_BADGE };
+      case "SUCCESS":
+        return { label: "CONFIRMED", colorClass: GREEN_BADGE };
+    }
+  }
+  switch (order.orderStatus) {
+    case "SHIPPED":
+      return { label: "IN TRANSIT", colorClass: NEUTRAL_BADGE };
+    case "DELIVERED":
+      return { label: "DELIVERED", colorClass: GREEN_BADGE };
+    case "RETURNED":
+      return { label: "RETURNED", colorClass: NEUTRAL_BADGE };
+    case "CONFIRMED":
+      return { label: "CONFIRMED", colorClass: GREEN_BADGE };
+  }
+  return { label: order.orderStatus, colorClass: NEUTRAL_BADGE };
+}
+
 export default function Orders() {
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -65,29 +103,11 @@ export default function Orders() {
   };
 
   const renderBadge = (order: OrderSummary) => {
-    const label =
-      order.orderStatus === "CANCELLED"
-        ? "CANCELLED"
-        : order.orderStatus === "CREATED"
-          ? "PENDING PAYMENT"
-          : order.orderStatus === "SHIPPED"
-            ? "IN TRANSIT"
-            : order.orderStatus === "DELIVERED"
-              ? "DELIVERED"
-              : order.orderStatus === "RETURNED"
-                ? "RETURNED"
-                : "CONFIRMED";
-
-    const colorClass =
-      order.orderStatus === "CANCELLED"
-        ? "text-red-700 dark:text-red-400 border-current"
-        : order.orderStatus === "CONFIRMED" || order.orderStatus === "DELIVERED"
-          ? "text-green-700 dark:text-green-400 border-current"
-          : "border-foreground/30 text-foreground";
+    const { label, colorClass } = getOrderBadgeDisplay(order);
 
     return (
       <span
-        className={`inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border text-[10px] font-semibold uppercase tracking-wide shrink-0 ${colorClass}`}
+        className={`inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap shrink-0 ${colorClass}`}
       >
         {label}
       </span>
@@ -190,6 +210,10 @@ export default function Orders() {
                 const realItems = order.orderSummaryList || [];
                 const d = new Date(order.createdAt);
                 const formattedDate = `${d.toLocaleDateString("en-US", { weekday: "short" })} ${d.toLocaleDateString("en-US", { month: "short" })} ${d.getDate()}, ${d.getFullYear()}`;
+                const canCancel =
+                  order.orderStatus === "CREATED" &&
+                  (order.orderPaymentStatus === "PENDING" ||
+                    order.orderPaymentStatus === "FAILED");
 
                 return (
                   <div
@@ -214,8 +238,7 @@ export default function Orders() {
                             Total {formatPrice(order.totalAmount)}
                           </span>
                           <div className="flex items-center gap-2 shrink-0">
-                            {order.orderStatus === "CREATED" &&
-                            order.orderPaymentStatus === "PENDING" && (
+                            {canCancel && (
                               <button
                                 type="button"
                                 onClick={() => setOrderToCancel(order)}
@@ -252,8 +275,7 @@ export default function Orders() {
 
                         <div className="flex items-center justify-end gap-2 shrink-0">
                           {renderBadge(order)}
-                          {order.orderStatus === "CREATED" &&
-                          order.orderPaymentStatus === "PENDING" && (
+                          {canCancel && (
                             <button
                               type="button"
                               onClick={() => setOrderToCancel(order)}
