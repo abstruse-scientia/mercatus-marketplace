@@ -4,16 +4,21 @@ import { productsApi } from "../api/products.api";
 import type { CategorySummary, Product } from "../types";
 import ProductCard from "./ProductCard";
 import { ProductImage } from "./ui/ProductImage";
+import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 
 export default function Home() {
   const [categories, setCategories] = useState<CategorySummary[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let isMounted = true;
     const fetchHomeData = async () => {
       try {
+        setIsLoading(true);
+        setError(null);
         const [prods, catSummaries] = await Promise.all([
           productsApi.listProducts({
             page: 0,
@@ -28,13 +33,46 @@ export default function Home() {
           setFeaturedProducts(prods.content.slice(0, 3));
           setCategories(catSummaries.slice(-3));
         }
-      } catch {}
+      } catch (err: unknown) {
+        if (isMounted) {
+          setError(getApiErrorMessage(err, "Failed to load home data."));
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
     };
     fetchHomeData();
     return () => {
       isMounted = false;
     };
   }, []);
+
+  const renderGridFallback = (
+    isEmpty: boolean,
+    loadingText: string,
+    emptyText: string,
+  ) => {
+    if (isLoading) {
+      return (
+        <div className="col-span-full text-foreground opacity-50 text-sm">
+          {loadingText}
+        </div>
+      );
+    }
+    if (error) {
+      return <div className="col-span-full text-destructive text-sm">{error}</div>;
+    }
+    if (isEmpty) {
+      return (
+        <div className="col-span-full text-foreground opacity-50 text-sm">
+          {emptyText}
+        </div>
+      );
+    }
+    return null;
+  };
 
   return (
     <main>
@@ -57,12 +95,12 @@ export default function Home() {
           >
             Shop the collection
           </Link>
-          <a
-            href="#learn"
+          <Link
+            to="/about"
             className="bg-transparent text-foreground border border-border px-[28px] py-[13px] text-[13px] transition-colors hover:bg-[var(--muted)]"
           >
             Learn more
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -98,7 +136,7 @@ export default function Home() {
                 key={idx}
                 className="group block"
               >
-                <div className="aspect-[3/4] w-full overflow-hidden bg-[var(--muted)] m-0 p-0 border-0 shadow-none rounded-none flex items-center justify-center relative">
+                <div className="aspect-[3/4] w-full overflow-hidden bg-[var(--muted)] m-0 p-0 border-0 shadow-none rounded-none">
                   <ProductImage
                     src={categoryImage}
                     alt={cat.categoryName}
@@ -116,10 +154,10 @@ export default function Home() {
               </Link>
             );
           })}
-          {categories.length === 0 && (
-            <div className="col-span-3 text-foreground opacity-50 text-sm">
-              No categories found.
-            </div>
+          {renderGridFallback(
+            categories.length === 0,
+            "Loading categories...",
+            "No categories found.",
           )}
         </div>
       </section>
@@ -147,10 +185,10 @@ export default function Home() {
           {featuredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
-          {featuredProducts.length === 0 && (
-            <div className="col-span-3 text-foreground opacity-50 text-sm">
-              No products found.
-            </div>
+          {renderGridFallback(
+            featuredProducts.length === 0,
+            "Loading products...",
+            "No products found.",
           )}
         </div>
       </section>
