@@ -53,7 +53,7 @@ export default function Login() {
       <div className="flex items-center justify-center px-4 sm:px-8 py-12">
         <div className="w-full max-w-sm flex flex-col gap-6 sm:gap-8">
           <div className="space-y-1">
-            <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
+            <h1 className="heading-page">
               Welcome back
             </h1>
             <p className="text-sm text-foreground/70">
@@ -105,7 +105,7 @@ export default function Login() {
                   type="button"
                   aria-label={show ? "Hide password" : "Show password"}
                   onClick={() => setShow((s) => !s)}
-                  className="absolute inset-y-0 right-0 my-auto mr-2 inline-flex size-9 items-center justify-center rounded-md hover:bg-muted transition-colors"
+                  className="absolute inset-y-0 right-0 my-auto mr-2 inline-flex size-9 items-center justify-center rounded-none hover:bg-muted transition-colors"
                 >
                   {show ? (
                     <EyeOff className="size-4" />
@@ -119,7 +119,7 @@ export default function Login() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="mt-2 h-11 rounded-lg bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
+              className="mt-2 h-11 rounded-none bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
             >
               {isLoading ? "Signing in..." : "Sign in"}
             </Button>

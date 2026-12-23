@@ -3,6 +3,8 @@ import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowLeft, AlertCircle } from "lucide-react";
 import { userApi } from "../api/user.api";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -62,7 +64,7 @@ export default function ResetPassword() {
   return (
     <div className="min-h-[calc(100vh-80px)] w-full flex items-center justify-center p-4 sm:p-8 bg-background transition-colors duration-200">
       {/* Center Elongated Reset Password Card */}
-      <div className="w-full max-w-[400px] sm:max-w-[440px] min-h-[480px] sm:min-h-[520px] rounded-2xl border border-border bg-card p-8 sm:p-12 flex flex-col justify-between shadow-sm transition-all duration-200">
+      <div className="w-full max-w-[400px] sm:max-w-[440px] min-h-[480px] sm:min-h-[520px] rounded-none border border-border bg-card p-8 sm:p-12 flex flex-col justify-between shadow-none transition-all duration-200">
         
         {/* Top Header */}
         <div className="text-center space-y-2.5 pt-1 sm:pt-2">
@@ -98,12 +100,9 @@ export default function ResetPassword() {
               <p className="text-xs sm:text-sm text-muted-foreground">
                 Please request a new password reset link to continue.
               </p>
-              <Link
-                to="/forgot-password"
-                className="w-full h-12 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm transition-colors cursor-pointer flex items-center justify-center"
-              >
-                Request New Link
-              </Link>
+              <Button asChild className="w-full h-11">
+                <Link to="/forgot-password">Request New Link</Link>
+              </Button>
             </div>
           ) : isSuccess ? (
             /* Case 2: Success State */
@@ -114,13 +113,13 @@ export default function ResetPassword() {
               <p className="text-xs sm:text-sm text-muted-foreground">
                 You can now sign in with your new password.
               </p>
-              <button
+              <Button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="w-full h-12 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm transition-colors cursor-pointer flex items-center justify-center"
+                className="w-full h-11"
               >
                 Proceed to Sign In
-              </button>
+              </Button>
             </div>
           ) : (
             /* Case 3: Reset Password Form */
@@ -134,7 +133,7 @@ export default function ResetPassword() {
                   New Password
                 </label>
                 <div className="relative">
-                  <input
+                  <Input
                     id="newPassword"
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
@@ -143,13 +142,13 @@ export default function ResetPassword() {
                     placeholder="At least 8 characters"
                     required
                     disabled={isLoading}
-                    className="w-full h-12 rounded-lg border border-border bg-background px-3.5 pr-11 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-foreground transition-all disabled:opacity-50"
+                    className="h-11 rounded-none pr-11"
                   />
                   <button
                     type="button"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute inset-y-0 right-0 my-auto mr-2 inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                    className="absolute inset-y-0 right-0 my-auto mr-2 inline-flex size-9 items-center justify-center rounded-none text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {showPassword ? (
                       <EyeOff className="size-4" />
@@ -169,7 +168,7 @@ export default function ResetPassword() {
                   Confirm New Password
                 </label>
                 <div className="relative">
-                  <input
+                  <Input
                     id="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
                     autoComplete="new-password"
@@ -178,7 +177,7 @@ export default function ResetPassword() {
                     placeholder="Re-enter new password"
                     required
                     disabled={isLoading}
-                    className="w-full h-12 rounded-lg border border-border bg-background px-3.5 pr-11 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-foreground transition-all disabled:opacity-50"
+                    className="h-11 rounded-none pr-11"
                   />
                   <button
                     type="button"
@@ -188,7 +187,7 @@ export default function ResetPassword() {
                         : "Show password"
                     }
                     onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    className="absolute inset-y-0 right-0 my-auto mr-2 inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground transition-colors"
+                    className="absolute inset-y-0 right-0 my-auto mr-2 inline-flex size-9 items-center justify-center rounded-none text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {showConfirmPassword ? (
                       <EyeOff className="size-4" />
@@ -199,13 +198,13 @@ export default function ResetPassword() {
                 </div>
               </div>
 
-              <button
+              <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 mt-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center"
+                className="w-full h-11 mt-2"
               >
                 {isLoading ? "Updating Password..." : "Reset Password"}
-              </button>
+              </Button>
             </form>
           )}
         </div>
