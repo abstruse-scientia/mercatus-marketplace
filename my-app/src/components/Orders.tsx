@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ordersApi } from "../api/orders.api";
 import type { OrderSummary } from "../types";
@@ -55,10 +55,88 @@ export default function Orders() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalElements, setTotalElements] = useState(0);
   const [activeTab, setActiveTab] = useState<"ALL" | "CONFIRMED" | "CANCELLED">("ALL");
+  const [tabCounts, setTabCounts] = useState<
+    Record<"ALL" | "CONFIRMED" | "CANCELLED", number | null>
+  >({
+    ALL: null,
+    CONFIRMED: null,
+    CANCELLED: null,
+  });
   const [orderToCancel, setOrderToCancel] = useState<OrderSummary | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const hasFetchedAllCountsRef = useRef(false);
+  const requestIdRef = useRef(0);
+
+  const fetchOrders = useCallback(
+    async (
+      pageNumber: number,
+      status: "ALL" | "CONFIRMED" | "CANCELLED",
+      refreshOtherCounts = false,
+    ) => {
+      const currentRequestId = ++requestIdRef.current;
+      setIsLoading(true);
+      setLoadError(null);
+      try {
+        const statusParam = status === "ALL" ? undefined : status;
+        const shouldFetchCounts =
+          refreshOtherCounts || !hasFetchedAllCountsRef.current;
+        const otherTabs = (
+          ["ALL", "CONFIRMED", "CANCELLED"] as const
+        ).filter((t) => t !== status);
+
+        const [response, otherCountResults] = await Promise.all([
+          ordersApi.getOrders({
+            page: pageNumber,
+            size: 10,
+            status: statusParam,
+          }),
+          shouldFetchCounts
+            ? Promise.allSettled(
+                otherTabs.map((tab) =>
+                  ordersApi
+                    .getOrders({
+                      page: 0,
+                      size: 1,
+                      status: tab === "ALL" ? undefined : tab,
+                    })
+                    .then((res) => ({ tab, total: res.totalElements })),
+                ),
+              )
+            : Promise.resolve(null),
+        ]);
+
+        if (currentRequestId !== requestIdRef.current) return;
+
+        setOrders(response.content);
+        setTotalPages(response.totalPages);
+        setTabCounts((prev) => {
+          const next = { ...prev, [status]: response.totalElements };
+          if (otherCountResults) {
+            for (const result of otherCountResults) {
+              if (result.status === "fulfilled") {
+                next[result.value.tab] = result.value.total;
+              }
+            }
+            if (otherCountResults.every((r) => r.status === "fulfilled")) {
+              hasFetchedAllCountsRef.current = true;
+            }
+          }
+          return next;
+        });
+      } catch (err: unknown) {
+        if (currentRequestId !== requestIdRef.current) return;
+        const message = getApiErrorMessage(err, "Failed to load orders history.");
+        setLoadError(message);
+        toast.error(message);
+      } finally {
+        if (currentRequestId === requestIdRef.current) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [],
+  );
 
   const handleConfirmCancel = async () => {
     if (!orderToCancel) return;
@@ -67,7 +145,7 @@ export default function Orders() {
       await ordersApi.cancelOrder(orderToCancel.id);
       toast.success("Order cancelled successfully");
       setOrderToCancel(null);
-      await fetchOrders(page, activeTab);
+      await fetchOrders(page, activeTab, true);
     } catch (err: unknown) {
       toast.error(getApiErrorMessage(err, "Failed to cancel order"));
     } finally {
@@ -75,27 +153,9 @@ export default function Orders() {
     }
   };
 
-  const fetchOrders = async (pageNumber: number, status: string) => {
-    setIsLoading(true);
-    setLoadError(null);
-    try {
-      const statusParam = status === "ALL" ? undefined : status;
-      const response = await ordersApi.getOrders({ page: pageNumber, size: 10, status: statusParam });
-      setOrders(response.content);
-      setTotalPages(response.totalPages);
-      setTotalElements(response.totalElements);
-    } catch (err: unknown) {
-      const message = getApiErrorMessage(err, "Failed to load orders history.");
-      setLoadError(message);
-      toast.error(message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchOrders(page, activeTab);
-  }, [page, activeTab]);
+    void fetchOrders(page, activeTab);
+  }, [page, activeTab, fetchOrders]);
 
   const handleTabChange = (tab: "ALL" | "CONFIRMED" | "CANCELLED") => {
     setActiveTab(tab);
@@ -114,14 +174,6 @@ export default function Orders() {
     );
   };
 
-  const confirmedCount =
-    activeTab === "CONFIRMED"
-      ? totalElements
-      : orders.filter((o) => o.orderStatus !== "CANCELLED").length;
-  const cancelledCount =
-    activeTab === "CANCELLED"
-      ? totalElements
-      : orders.filter((o) => o.orderStatus === "CANCELLED").length;
   const lifetimeTotal = orders.reduce((sum, o) => sum + o.totalAmount, 0);
 
   return (
@@ -150,7 +202,12 @@ export default function Orders() {
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
-                All Orders <span className="ml-1 text-[11px] opacity-70">({totalElements})</span>
+                All Orders{" "}
+                {tabCounts.ALL !== null && (
+                  <span className="ml-1 text-[11px] opacity-70">
+                    ({tabCounts.ALL})
+                  </span>
+                )}
               </button>
               <button
                 onClick={() => handleTabChange("CONFIRMED")}
@@ -160,7 +217,12 @@ export default function Orders() {
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
-                Confirmed <span className="ml-1 text-[11px] opacity-70">({confirmedCount})</span>
+                Confirmed{" "}
+                {tabCounts.CONFIRMED !== null && (
+                  <span className="ml-1 text-[11px] opacity-70">
+                    ({tabCounts.CONFIRMED})
+                  </span>
+                )}
               </button>
               <button
                 onClick={() => handleTabChange("CANCELLED")}
@@ -170,7 +232,12 @@ export default function Orders() {
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
-                Cancelled <span className="ml-1 text-[11px] opacity-70">({cancelledCount})</span>
+                Cancelled{" "}
+                {tabCounts.CANCELLED !== null && (
+                  <span className="ml-1 text-[11px] opacity-70">
+                    ({tabCounts.CANCELLED})
+                  </span>
+                )}
               </button>
             </div>
 
