@@ -42,7 +42,18 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
 
     // Get categories with product count by doing left join
-    @Query("select new com.scientia.mercatus.dto.Category.CategorySummaryDto(c.categoryId, c.categoryName, c.slug, size(c.products)) from Category c")
+    @Query("""
+    select new com.scientia.mercatus.dto.Category.CategorySummaryDto(
+        c.categoryId,
+        c.categoryName,
+        c.slug,
+        cast(count(p) as int),
+        min(p.primaryImageUrl)
+    )
+    from Category c
+    left join c.products p on p.isActive = true
+    group by c.categoryId, c.categoryName, c.slug
+""")
     List<CategorySummaryDto> findAllWithProductCount();
 
 
