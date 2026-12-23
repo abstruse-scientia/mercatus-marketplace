@@ -4,6 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import axios from "axios";
 import { userApi } from "../api/user.api";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -41,11 +43,11 @@ export default function ForgotPassword() {
   return (
     <div className="min-h-[calc(100vh-80px)] w-full flex items-center justify-center p-4 sm:p-8 bg-background transition-colors duration-200">
       {/* Center Elongated Forgot Password Card */}
-      <div className="w-full max-w-[400px] sm:max-w-[440px] min-h-[480px] sm:min-h-[520px] rounded-2xl border border-border bg-card p-8 sm:p-12 flex flex-col justify-between shadow-sm transition-all duration-200">
+      <div className="w-full max-w-[400px] sm:max-w-[440px] min-h-[480px] sm:min-h-[520px] rounded-none border border-border bg-card p-8 sm:p-12 flex flex-col justify-between shadow-none transition-all duration-200">
         
         {/* Top Header - Slid Upward on Y-axis */}
         <div className="text-center space-y-2.5 pt-1 sm:pt-2">
-          <h1 className="text-xl sm:text-[22px] font-bold tracking-wider text-foreground uppercase">
+          <h1 className="heading-page text-foreground">
             {isSubmitted ? "Check Your Inbox" : "Forgot Password"}
           </h1>
           <p className="text-xs sm:text-[13px] leading-relaxed text-muted-foreground">
@@ -58,7 +60,7 @@ export default function ForgotPassword() {
         {/* Form or Submitted State - Separated from Header */}
         <div className="my-auto py-6 sm:py-8">
           {error && (
-            <div className="mb-5 p-3 rounded-lg bg-destructive/10 text-destructive text-xs text-center font-medium">
+            <div className="mb-5 p-3 rounded-none border border-destructive text-destructive text-xs text-center font-medium">
               {error}
             </div>
           )}
@@ -72,7 +74,7 @@ export default function ForgotPassword() {
                 >
                   Email Address
                 </label>
-                <input
+                <Input
                   id="email"
                   type="email"
                   autoComplete="email"
@@ -81,30 +83,30 @@ export default function ForgotPassword() {
                   placeholder="Enter your email..."
                   required
                   disabled={isLoading}
-                  className="w-full h-12 rounded-lg border border-border bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-foreground transition-all disabled:opacity-50"
+                  className="h-11 rounded-none"
                 />
               </div>
 
-              <button
+              <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center"
+                className="w-full h-11"
               >
                 {isLoading ? "Sending..." : "Send Reset Link"}
-              </button>
+              </Button>
             </form>
           ) : (
             <div className="space-y-3">
-              <button
+              <Button
                 type="button"
                 onClick={() => {
                   setIsSubmitted(false);
                   setEmail("");
                 }}
-                className="w-full h-12 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm transition-colors cursor-pointer flex items-center justify-center"
+                className="w-full h-11"
               >
                 Send Another Link
-              </button>
+              </Button>
             </div>
           )}
         </div>

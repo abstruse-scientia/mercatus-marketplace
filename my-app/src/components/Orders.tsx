@@ -461,8 +461,8 @@ export default function Orders() {
 
         {/* Cancel Order Confirmation Modal */}
         {orderToCancel && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <div className="bg-card border border-border rounded-none p-6 max-w-md w-full shadow-xl">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+            <div className="bg-card border border-border rounded-none p-6 max-w-md w-full">
               <div className="flex items-center gap-3 text-destructive mb-4">
                 <div className="p-2 bg-destructive/10">
                   <AlertTriangle className="w-6 h-6" />

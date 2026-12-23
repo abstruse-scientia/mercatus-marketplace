@@ -165,7 +165,7 @@ export default function ProductsPage() {
         </div>
 
         {search && (
-          <div className="flex items-center gap-3 mb-6 p-3 bg-muted/40 border border-border rounded-lg text-sm">
+          <div className="flex items-center gap-3 mb-6 p-3 bg-muted/40 border border-border rounded-none text-sm">
             <span className="text-muted-foreground">Search results for:</span>
             <span className="font-bold text-foreground">"{search}"</span>
             <button

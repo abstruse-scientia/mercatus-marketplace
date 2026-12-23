@@ -129,7 +129,7 @@ export default function ProductDetail() {
         {/* Product Info */}
         <div className="w-full md:w-1/2 flex flex-col justify-center">
           {product.categoryName && (
-            <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground/50 mb-4 w-fit">
+            <span className="inline-flex items-center rounded-none bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground/50 mb-4 w-fit">
               {product.categoryName}
             </span>
           )}
@@ -145,7 +145,7 @@ export default function ProductDetail() {
           </div>
 
           <div className="flex items-center gap-4 border-t border-border pt-8">
-            <div className="flex items-center rounded-md border border-border">
+            <div className="flex items-center rounded-none border border-border">
               <button
                 className="px-3 py-2 text-foreground/70 hover:text-foreground transition-colors"
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}

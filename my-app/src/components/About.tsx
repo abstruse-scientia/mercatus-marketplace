@@ -98,7 +98,7 @@ export default function About() {
           </div>
           <a
             href="mailto:support@thearchive.store"
-            className="inline-flex items-center rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background shadow hover:opacity-90 transition"
+            className="inline-flex items-center rounded-none bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90 transition"
           >
             Email Support
           </a>
