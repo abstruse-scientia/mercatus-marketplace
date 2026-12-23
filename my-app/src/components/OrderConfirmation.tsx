@@ -11,6 +11,94 @@ import { ProductImage } from "./ui/ProductImage";
 import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 import { formatPrice } from "../utils/formatPrice";
 
+interface OrderStatusDisplay {
+  label: string;
+  colorClass: string;
+  description: string;
+}
+
+const RED_BADGE = "text-red-700 dark:text-red-400 border-current";
+const GREEN_BADGE = "text-green-700 dark:text-green-400 border-current";
+const NEUTRAL_BADGE = "border-foreground/30 text-foreground";
+
+function getOrderStatusDisplay(
+  order: OrderResponse,
+  shortDate: string,
+): OrderStatusDisplay {
+  if (order.orderStatus === "CANCELLED") {
+    return {
+      label: "CANCELLED",
+      colorClass: RED_BADGE,
+      description: `Your order was cancelled on ${shortDate}.`,
+    };
+  }
+  if (order.orderStatus === "CREATED") {
+    switch (order.orderPaymentStatus) {
+      case "PENDING":
+        return {
+          label: "PENDING PAYMENT",
+          colorClass: NEUTRAL_BADGE,
+          description: "Payment is pending for this order.",
+        };
+      case "FAILED":
+        return {
+          label: "PAYMENT FAILED",
+          colorClass: RED_BADGE,
+          description: "Payment failed for this order.",
+        };
+      case "CANCELLED":
+        return {
+          label: "PAYMENT CANCELLED",
+          colorClass: RED_BADGE,
+          description: "Payment was cancelled for this order.",
+        };
+      case "REFUNDED":
+        return {
+          label: "REFUNDED",
+          colorClass: NEUTRAL_BADGE,
+          description: "Payment for this order was refunded.",
+        };
+      case "SUCCESS":
+        return {
+          label: "CONFIRMED",
+          colorClass: GREEN_BADGE,
+          description: `Your order was confirmed on ${shortDate}.`,
+        };
+    }
+  }
+  switch (order.orderStatus) {
+    case "SHIPPED":
+      return {
+        label: "IN TRANSIT",
+        colorClass: NEUTRAL_BADGE,
+        description: `Your order was confirmed on ${shortDate}.`,
+      };
+    case "DELIVERED":
+      return {
+        label: "DELIVERED",
+        colorClass: GREEN_BADGE,
+        description: `Your order was confirmed on ${shortDate}.`,
+      };
+    case "RETURNED":
+      return {
+        label: "RETURNED",
+        colorClass: NEUTRAL_BADGE,
+        description: "This order was returned.",
+      };
+    case "CONFIRMED":
+      return {
+        label: "CONFIRMED",
+        colorClass: GREEN_BADGE,
+        description: `Your order was confirmed on ${shortDate}.`,
+      };
+  }
+  return {
+    label: order.orderStatus,
+    colorClass: NEUTRAL_BADGE,
+    description: `Order status: ${order.orderStatus}.`,
+  };
+}
+
 export default function OrderConfirmation() {
   const { orderId } = useParams();
   const navigate = useNavigate();
@@ -124,13 +212,16 @@ export default function OrderConfirmation() {
     0,
   );
   const total = order.orderTotal ?? subtotal;
-  const isCancelled = order.orderStatus === "CANCELLED";
-  const isPending = order.orderStatus === "CREATED" && order.orderPaymentStatus === "PENDING";
+  const canCancel =
+    order.orderStatus === "CREATED" &&
+    (order.orderPaymentStatus === "PENDING" ||
+      order.orderPaymentStatus === "FAILED");
 
   const orderDate = new Date(order.placedAt || Date.now());
   const formattedDate = `${orderDate.getDate()} ${orderDate.toLocaleDateString("en-US", { month: "long" })} ${orderDate.getFullYear()}`;
   const shortDate = `${orderDate.getDate()} ${orderDate.toLocaleDateString("en-US", { month: "short" })} ${orderDate.getFullYear()}`;
   const orderRef = order.orderReference ? order.orderReference.toUpperCase() : String(order.orderId);
+  const statusDisplay = getOrderStatusDisplay(order, shortDate);
 
   return (
     <div className="w-full min-h-[calc(100vh-3.5rem)] bg-background text-foreground">
@@ -161,7 +252,7 @@ export default function OrderConfirmation() {
             </div>
 
             <div className="flex items-center gap-3 self-start sm:self-auto">
-              {isPending && (
+              {canCancel && (
                 <button
                   type="button"
                   onClick={() => setShowCancelModal(true)}
@@ -259,35 +350,12 @@ export default function OrderConfirmation() {
           <div className="p-4 sm:p-5 border-b border-border bg-muted/10">
             <div>
               <span
-                className={`inline-flex items-center px-2 py-0.5 rounded-none border text-[10px] font-semibold uppercase tracking-wide shrink-0 mb-1 ${
-                  order.orderStatus === "CANCELLED"
-                    ? "text-red-700 dark:text-red-400 border-current"
-                    : order.orderStatus === "CONFIRMED" ||
-                        order.orderStatus === "DELIVERED"
-                      ? "text-green-700 dark:text-green-400 border-current"
-                      : "border-foreground/30 text-foreground"
-                }`}
+                className={`inline-flex items-center px-2 py-0.5 rounded-none border text-[10px] font-semibold uppercase tracking-wide shrink-0 mb-1 ${statusDisplay.colorClass}`}
               >
-                {isCancelled
-                  ? "CANCELLED"
-                  : isPending
-                    ? "PENDING PAYMENT"
-                    : order.orderStatus === "SHIPPED"
-                      ? "IN TRANSIT"
-                      : order.orderStatus === "DELIVERED"
-                        ? "DELIVERED"
-                        : order.orderStatus === "RETURNED"
-                          ? "RETURNED"
-                          : "CONFIRMED"}
+                {statusDisplay.label}
               </span>
               <p className="text-xs text-muted-foreground">
-                {isCancelled
-                  ? `Your order was cancelled on ${shortDate}.`
-                  : isPending
-                    ? "Payment is pending for this order."
-                    : order.orderStatus === "RETURNED"
-                      ? "This order was returned."
-                      : `Your order was confirmed on ${shortDate}.`}
+                {statusDisplay.description}
               </p>
             </div>
           </div>
