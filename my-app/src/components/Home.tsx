@@ -9,7 +9,6 @@ import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 export default function Home() {
   const [categories, setCategories] = useState<CategorySummary[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -22,14 +21,13 @@ export default function Home() {
         const [prods, catSummaries] = await Promise.all([
           productsApi.listProducts({
             page: 0,
-            size: 20,
+            size: 3,
             sort: "createdAt,desc",
           }),
           productsApi.getCategorySummaries(),
         ]);
 
         if (isMounted) {
-          setAllProducts(prods.content);
           setFeaturedProducts(prods.content.slice(0, 3));
           setCategories(catSummaries.slice(-3));
         }
@@ -124,36 +122,29 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8 md:mt-16">
-          {categories.map((cat, idx) => {
-            const categoryImage = allProducts.find(
-              (p) =>
-                p.categoryName?.toLowerCase() ===
-                cat.categoryName?.toLowerCase(),
-            )?.primaryImageUrl;
-            return (
-              <Link
-                to={`/products?category=${encodeURIComponent(cat.categoryName)}`}
-                key={idx}
-                className="group block"
-              >
-                <div className="aspect-[3/4] w-full overflow-hidden bg-[var(--muted)] m-0 p-0 border-0 shadow-none rounded-none">
-                  <ProductImage
-                    src={categoryImage}
-                    alt={cat.categoryName}
-                    className="origin-center transition-transform duration-[600ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-[1.04]"
-                  />
-                </div>
-                <div className="flex justify-between items-baseline pt-[20px]">
-                  <span className="text-[12px] font-medium tracking-[0.12em] uppercase">
-                    {cat.categoryName}
-                  </span>
-                  <span className="text-[11px] text-foreground opacity-35">
-                    {cat.productCount}
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+          {categories.map((cat) => (
+            <Link
+              to={`/products?category=${encodeURIComponent(cat.categoryName)}`}
+              key={cat.categoryId}
+              className="group block"
+            >
+              <div className="aspect-[3/4] w-full overflow-hidden bg-[var(--muted)] m-0 p-0 border-0 shadow-none rounded-none">
+                <ProductImage
+                  src={cat.previewImageUrl || null}
+                  alt={cat.categoryName}
+                  className="origin-center transition-transform duration-[600ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-[1.04]"
+                />
+              </div>
+              <div className="flex justify-between items-baseline pt-[20px]">
+                <span className="text-[12px] font-medium tracking-[0.12em] uppercase">
+                  {cat.categoryName}
+                </span>
+                <span className="text-[11px] text-foreground opacity-35">
+                  {cat.productCount}
+                </span>
+              </div>
+            </Link>
+          ))}
           {renderGridFallback(
             categories.length === 0,
             "Loading categories...",
