@@ -1,5 +1,6 @@
 package com.scientia.mercatus.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -36,5 +37,7 @@ public class AddressRequestDto {
     @NotBlank
     private String country;
 
+    @Getter(onMethod_ = @JsonProperty("isDefault"))
+    @Setter(onMethod_ = @JsonProperty("isDefault"))
     private boolean isDefault;
 }

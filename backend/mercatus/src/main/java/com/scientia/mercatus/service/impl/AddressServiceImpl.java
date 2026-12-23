@@ -97,7 +97,7 @@ public class AddressServiceImpl implements IAddressService {
                 () -> new BusinessException(ErrorEnum.ADDRESS_NOT_FOUND)
         );
         if (addressDto.isDefault() &&  !userAddress.isDefault()) {
-            userAddressRepository.clearDefaultUser(userId);
+            userAddressRepository.clearDefaultUser(userId); // a. detaches the entity to clear the persistence context
             userAddress.setDefault(true);
         }
         if (!addressDto.isDefault()) {
@@ -105,7 +105,7 @@ public class AddressServiceImpl implements IAddressService {
         }
         AddressSnapshot addressSnapshot = getAddressSnapshot(addressDto);
         userAddress.setAddressSnapshot(addressSnapshot);
-
+        userAddress = userAddressRepository.save(userAddress); // due to a. we have to perform manual save
         return addressMapper.toUserAddressDto(userAddress);
     }
 
