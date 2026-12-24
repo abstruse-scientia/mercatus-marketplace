@@ -13,8 +13,10 @@ export interface AddressFormData {
 
 export type AddressFormErrors = Partial<Record<keyof AddressFormData, string>>;
 
+export const DEFAULT_COUNTRY = "India";
 export const DEFAULT_COUNTRY_CODE = "+91";
 export const PHONE_DIGIT_LENGTH = 10;
+export const PINCODE_LENGTH = 6;
 
 /**
  * Extracts Indian phone digits from a stored phone string.
@@ -65,8 +67,7 @@ export const ADDRESS_FIELD_MAX_LENGTHS = {
   landmark: 255,
   city: 50,
   state: 50,
-  country: 50,
-  pincode: 10,
+  pincode: PINCODE_LENGTH,
 } as const;
 
 export const ADDRESS_REQUIRED_FIELDS: Array<keyof AddressFormData> = [
@@ -83,7 +84,6 @@ export const ADDRESS_REQUIRED_FIELDS: Array<keyof AddressFormData> = [
 const HAS_LETTER_REGEX = /\p{L}/u;
 const CITY_OR_STATE_REGEX = /^[\p{L}\p{M} '\u2019.-]+$/u;
 const INDIA_PINCODE_REGEX = /^\d{6}$/;
-const INTL_PINCODE_REGEX = /^[a-zA-Z0-9]{3,10}$/;
 
 const validatePlaceName = (
   label: string,
@@ -108,8 +108,7 @@ const validatePlaceName = (
  */
 export const validateAddressField = (
   name: keyof AddressFormData,
-  value: string,
-  formData?: Pick<AddressFormData, "country">
+  value: string
 ): string => {
   const trimmed = value.trim();
 
@@ -154,13 +153,8 @@ export const validateAddressField = (
       return "";
     case "pincode": {
       if (!trimmed) return "Pincode is required";
-      const isIndia = (formData?.country ?? "India").trim().toLowerCase() === "india";
-      if (isIndia) {
-        if (!INDIA_PINCODE_REGEX.test(trimmed)) {
-          return "Pincode must be exactly 6 digits";
-        }
-      } else if (!INTL_PINCODE_REGEX.test(trimmed)) {
-        return "Postal code must be 3-10 letters or digits";
+      if (!INDIA_PINCODE_REGEX.test(trimmed)) {
+        return `Pincode must be exactly ${PINCODE_LENGTH} digits`;
       }
       return "";
     }
@@ -169,9 +163,8 @@ export const validateAddressField = (
     case "state":
       return validatePlaceName("State", trimmed, ADDRESS_FIELD_MAX_LENGTHS.state);
     case "country":
-      if (!trimmed) return "Country is required";
-      if (trimmed.length > ADDRESS_FIELD_MAX_LENGTHS.country) {
-        return `Country cannot exceed ${ADDRESS_FIELD_MAX_LENGTHS.country} characters`;
+      if (trimmed.toLowerCase() !== DEFAULT_COUNTRY.toLowerCase()) {
+        return `Only addresses in ${DEFAULT_COUNTRY} are supported. Delete this address and add a new one.`;
       }
       return "";
     default:
@@ -189,7 +182,7 @@ export const validateAddressForm = (
 
   ADDRESS_REQUIRED_FIELDS.forEach((field) => {
     const val = typeof data[field] === "string" ? (data[field] as string) : "";
-    const error = validateAddressField(field, val, data);
+    const error = validateAddressField(field, val);
     if (error) {
       errors[field] = error;
     }

@@ -4,6 +4,7 @@ import { FormField } from "./FormField";
 import {
   ADDRESS_FIELD_MAX_LENGTHS,
   ADDRESS_REQUIRED_FIELDS,
+  DEFAULT_COUNTRY,
   DEFAULT_COUNTRY_CODE,
   normalizePhoneDigits,
   parsePhoneNumber,
@@ -34,7 +35,7 @@ const getInitialFormData = (initialData?: Address | null): AddressFormData => {
       pincode: "",
       city: "",
       state: "",
-      country: "India",
+      country: DEFAULT_COUNTRY,
       isDefault: false,
     };
   }
@@ -48,7 +49,7 @@ const getInitialFormData = (initialData?: Address | null): AddressFormData => {
     pincode: initialData.pincode || "",
     city: initialData.city || "",
     state: initialData.state || "",
-    country: initialData.country || "India",
+    country: initialData.country || "",
     isDefault: Boolean(initialData.isDefault),
   };
 };
@@ -89,9 +90,11 @@ const AddressForm = ({
   };
 
   const getFieldError = (field: keyof AddressFormData): string | undefined => {
-    if (!touched[field]) return undefined;
+    if (!touched[field] && !(field === "country" && initialData)) {
+      return undefined;
+    }
     const value = typeof formData[field] === "string" ? (formData[field] as string) : "";
-    return validateAddressField(field, value, formData) || undefined;
+    return validateAddressField(field, value) || undefined;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -136,7 +139,7 @@ const AddressForm = ({
       pincode: formData.pincode.trim(),
       city: formData.city.trim(),
       state: formData.state.trim(),
-      country: formData.country.trim(),
+      country: DEFAULT_COUNTRY,
       isDefault: formData.isDefault,
     };
 
@@ -352,21 +355,17 @@ const AddressForm = ({
             required
             error={getFieldError("country")}
           >
-            <input
+            <div
               id="address-country"
-              type="text"
-              name="country"
-              maxLength={ADDRESS_FIELD_MAX_LENGTHS.country}
-              value={formData.country}
-              onChange={handleChange}
-              onBlur={() => handleBlur("country")}
-              placeholder="Enter country"
-              className={`w-full px-3.5 py-2.5 rounded-none border bg-background text-foreground text-xs sm:text-sm focus:outline-none transition-colors placeholder:text-muted-foreground ${
+              tabIndex={-1}
+              className={`w-full px-3.5 py-2.5 rounded-none border bg-muted/40 text-foreground text-xs sm:text-sm font-medium select-none ${
                 getFieldError("country")
-                  ? "border-destructive focus:border-destructive"
-                  : "border-border focus:border-foreground"
+                  ? "border-destructive"
+                  : "border-border"
               }`}
-            />
+            >
+              {formData.country || "\u00A0"}
+            </div>
           </FormField>
         </div>
 
