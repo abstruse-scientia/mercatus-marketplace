@@ -1,6 +1,5 @@
 export interface AddressFormData {
   fullName: string;
-  countryCode: string;
   phoneDigits: string;
   flatHouse: string;
   area: string;
@@ -14,79 +13,50 @@ export interface AddressFormData {
 
 export type AddressFormErrors = Partial<Record<keyof AddressFormData, string>>;
 
-export const COUNTRY_CODES = [
-  { code: "+91", label: "IN (+91)" },
-  { code: "+1", label: "US (+1)" },
-  { code: "+44", label: "UK (+44)" },
-  { code: "+61", label: "AU (+61)" },
-  { code: "+49", label: "DE (+49)" },
-  { code: "+33", label: "FR (+33)" },
-  { code: "+81", label: "JP (+81)" },
-  { code: "+971", label: "AE (+971)" },
-  { code: "+65", label: "SG (+65)" },
-] as const;
+export const DEFAULT_COUNTRY_CODE = "+91";
+export const PHONE_DIGIT_LENGTH = 10;
 
 /**
- * Splits a  phone string into a country code and numeric digits.
- * Correctly handles numbers with or without spaces, e.g.:
- * "+919876543210" -> { countryCode: "+91", phoneDigits: "9876543210" }
- * "+91 9876543210" -> { countryCode: "+91", phoneDigits: "9876543210" }
- * "9876543210" -> { countryCode: "+91", phoneDigits: "9876543210" }
+ * Extracts Indian phone digits from a stored phone string.
+ * Returns "" for numbers carrying a non-+91 country prefix so foreign
+ * numbers are never silently converted to +91 on edit.
  */
-export const parsePhoneNumber = (
-  fullPhone?: string
-): { countryCode: string; phoneDigits: string } => {
-  if (!fullPhone) {
-    return { countryCode: "+91", phoneDigits: "" };
-  }
+export const parsePhoneNumber = (fullPhone?: string): string => {
+  if (!fullPhone) return "";
 
   const trimmed = fullPhone.trim();
-
   if (trimmed.startsWith("+")) {
-    // Sort known codes by descending length to match longest prefix first (e.g. +971 before +9)
-    const sortedCodes = [...COUNTRY_CODES]
-      .map((c) => c.code)
-      .sort((a, b) => b.length - a.length);
-
-    const matchedCode = sortedCodes.find((code) => trimmed.startsWith(code));
-
-    if (matchedCode) {
-      const remainingDigits = trimmed
-        .slice(matchedCode.length)
-        .replace(/[^0-9]/g, "");
-      return { countryCode: matchedCode, phoneDigits: remainingDigits };
+    if (!trimmed.startsWith(DEFAULT_COUNTRY_CODE)) {
+      return "";
     }
-
-    // Generic fallback for any other +country code
-    const genericMatch = trimmed.match(/^(\+\d{1,4})\s*(.*)$/);
-    if (genericMatch) {
-      return {
-        countryCode: genericMatch[1],
-        phoneDigits: genericMatch[2].replace(/[^0-9]/g, ""),
-      };
-    }
+    return trimmed
+      .slice(DEFAULT_COUNTRY_CODE.length)
+      .replace(/[^0-9]/g, "");
   }
 
-  return {
-    countryCode: "+91",
-    phoneDigits: trimmed.replace(/[^0-9]/g, ""),
-  };
+  return trimmed.replace(/[^0-9]/g, "");
 };
 
 /**
- * Combines country code and phone digits into a single phone string.
+ * Combines the +91 country code and phone digits into a single phone string.
  */
-export const buildFullPhoneNumber = (
-  countryCode: string,
-  phoneDigits: string
-): string => {
+export const buildFullPhoneNumber = (phoneDigits: string): string => {
   const cleanDigits = phoneDigits.replace(/[^0-9]/g, "");
   if (!cleanDigits) return "";
-  const code = countryCode.trim() || "+91";
-  return `${code} ${cleanDigits}`.trim();
+  return `${DEFAULT_COUNTRY_CODE} ${cleanDigits}`;
 };
 
-export const MAX_MOBILE_NUMBER_LENGTH = 15;
+/**
+ * Strips whitespace, a leading "+91" prefix, and non-digit characters,
+ * clamping the result to 10 digits for typing and paste handling.
+ */
+export const normalizePhoneDigits = (raw: string): string => {
+  const compact = raw.replace(/\s+/g, "");
+  const withoutPrefix = compact.startsWith(DEFAULT_COUNTRY_CODE)
+    ? compact.slice(DEFAULT_COUNTRY_CODE.length)
+    : compact;
+  return withoutPrefix.replace(/[^0-9]/g, "").slice(0, PHONE_DIGIT_LENGTH);
+};
 
 export const ADDRESS_FIELD_MAX_LENGTHS = {
   fullName: 100,
@@ -139,7 +109,7 @@ const validatePlaceName = (
 export const validateAddressField = (
   name: keyof AddressFormData,
   value: string,
-  formData?: Pick<AddressFormData, "countryCode" | "country">
+  formData?: Pick<AddressFormData, "country">
 ): string => {
   const trimmed = value.trim();
 
@@ -157,15 +127,8 @@ export const validateAddressField = (
     case "phoneDigits": {
       const cleaned = value.replace(/[^0-9]/g, "");
       if (!cleaned) return "Phone number is required";
-      if (cleaned.length < 7) {
-        return "Enter a valid phone number (at least 7 digits)";
-      }
-      const fullPhone = buildFullPhoneNumber(
-        formData?.countryCode ?? "+91",
-        cleaned
-      );
-      if (fullPhone.length > MAX_MOBILE_NUMBER_LENGTH) {
-        return `Phone number with country code cannot exceed ${MAX_MOBILE_NUMBER_LENGTH} characters`;
+      if (cleaned.length !== PHONE_DIGIT_LENGTH) {
+        return `Phone number must be ${PHONE_DIGIT_LENGTH} digits`;
       }
       return "";
     }

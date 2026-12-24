@@ -4,7 +4,8 @@ import { FormField } from "./FormField";
 import {
   ADDRESS_FIELD_MAX_LENGTHS,
   ADDRESS_REQUIRED_FIELDS,
-  COUNTRY_CODES,
+  DEFAULT_COUNTRY_CODE,
+  normalizePhoneDigits,
   parsePhoneNumber,
   buildFullPhoneNumber,
   validateAddressField,
@@ -26,7 +27,6 @@ const getInitialFormData = (initialData?: Address | null): AddressFormData => {
   if (!initialData) {
     return {
       fullName: "",
-      countryCode: "+91",
       phoneDigits: "",
       flatHouse: "",
       area: "",
@@ -39,12 +39,9 @@ const getInitialFormData = (initialData?: Address | null): AddressFormData => {
     };
   }
 
-  const parsedPhone = parsePhoneNumber(initialData.mobileNumber);
-
   return {
     fullName: initialData.fullName || "",
-    countryCode: parsedPhone.countryCode,
-    phoneDigits: parsedPhone.phoneDigits,
+    phoneDigits: parsePhoneNumber(initialData.mobileNumber),
     flatHouse: initialData.flatHouse || "",
     area: initialData.area && initialData.area !== "N/A" ? initialData.area : "",
     landmark: initialData.landmark || "",
@@ -79,7 +76,7 @@ const AddressForm = ({
   ) => {
     const { name, value, type } = e.target;
     const nextValue =
-      name === "phoneDigits" ? value.replace(/[^0-9]/g, "") : value;
+      name === "phoneDigits" ? normalizePhoneDigits(value) : value;
 
     setFormData((prev) => ({
       ...prev,
@@ -128,10 +125,7 @@ const AddressForm = ({
 
     setHasAttemptedSubmit(false);
 
-    const fullMobile = buildFullPhoneNumber(
-      formData.countryCode,
-      formData.phoneDigits
-    );
+    const fullMobile = buildFullPhoneNumber(formData.phoneDigits);
 
     const payload: AddressRequest = {
       fullName: formData.fullName.trim(),
@@ -187,20 +181,9 @@ const AddressForm = ({
             error={getFieldError("phoneDigits")}
           >
             <div className="flex gap-2">
-              <select
-                id="address-countryCode"
-                name="countryCode"
-                value={formData.countryCode}
-                onChange={handleChange}
-                aria-label="Country Code"
-                className="w-28 px-2 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors cursor-pointer shrink-0"
-              >
-                {COUNTRY_CODES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              <span className="inline-flex items-center px-3.5 py-2.5 rounded-none border border-border bg-muted/40 text-foreground text-xs sm:text-sm font-medium shrink-0 select-none">
+                {DEFAULT_COUNTRY_CODE}
+              </span>
               <input
                 id="address-phoneDigits"
                 type="tel"
