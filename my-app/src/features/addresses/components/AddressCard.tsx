@@ -38,7 +38,8 @@ const AddressCard = ({
 
         <div className="text-xs text-muted-foreground leading-relaxed pt-1 space-y-0.5">
           <p>
-            {address.flatHouse}, {address.area}
+            {address.flatHouse}
+            {address.area && address.area !== "N/A" ? `, ${address.area}` : ""}
           </p>
           {address.landmark && <p>Near: {address.landmark}</p>}
           <p>

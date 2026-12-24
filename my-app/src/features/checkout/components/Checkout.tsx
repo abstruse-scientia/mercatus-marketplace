@@ -24,6 +24,10 @@ interface SavedAddress {
   isDefault: boolean;
 }
 
+function formatAddressLine(flatHouse: string, area?: string): string {
+  return area && area !== "N/A" ? `${flatHouse}, ${area}` : flatHouse;
+}
+
 type CheckoutStep = "shipping" | "payment";
 
 export default function Checkout() {
@@ -80,7 +84,7 @@ export default function Checkout() {
         const mapped: SavedAddress[] = addrList.map((a) => ({
           id: a.addressId,
           name: a.fullName,
-          line: `${a.flatHouse}${a.area && a.area !== "N/A" ? `, ${a.area}` : ""}`,
+          line: formatAddressLine(a.flatHouse, a.area),
           city: a.city,
           state: a.state,
           zip: a.pincode,
@@ -133,7 +137,7 @@ export default function Checkout() {
       const newSavedAddress: SavedAddress = {
         id: res.addressId,
         name: data.fullName,
-        line: `${data.flatHouse}, ${data.area}`,
+        line: formatAddressLine(data.flatHouse, data.area),
         city: data.city,
         state: data.state,
         zip: data.pincode,
@@ -193,7 +197,7 @@ export default function Checkout() {
     });
   };
 
-  if (!hasFetched || cartLoading || addressesLoading) {
+  if (!hasFetched || cartLoading) {
     return (
       <div className="w-full bg-background text-foreground min-h-[calc(100vh-3.5rem)] px-4 md:px-6 py-20 flex flex-col items-center justify-center gap-3">
         <Spinner />
@@ -270,7 +274,7 @@ export default function Checkout() {
                   <h1 className="heading-page text-foreground">
                     Shipping address
                   </h1>
-                  {addresses.length > 0 && !showNewAddressForm && (
+                  {!addressesLoading && addresses.length > 0 && !showNewAddressForm && (
                     <button
                       type="button"
                       onClick={() => setIsAddressListExpanded((prev) => !prev)}
@@ -281,8 +285,16 @@ export default function Checkout() {
                   )}
                 </div>
 
+                {/* Inline Address Loading */}
+                {addressesLoading && (
+                  <div className="border border-border p-5 rounded-none flex items-center gap-3 text-xs text-muted-foreground">
+                    <Spinner />
+                    <span>Loading addresses…</span>
+                  </div>
+                )}
+
                 {/* Inline Address Load Error */}
-                {addressesError && (
+                {!addressesLoading && addressesError && (
                   <div className="border border-destructive p-5 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <p className="text-xs font-medium text-destructive">
                       {addressesError}
@@ -300,7 +312,7 @@ export default function Checkout() {
                 )}
 
                 {/* Default View: show only selected address as bordered card */}
-                {!addressesError && !showNewAddressForm && addresses.length > 0 && !isAddressListExpanded && (
+                {!addressesLoading && !addressesError && !showNewAddressForm && addresses.length > 0 && !isAddressListExpanded && (
                   <div className="border border-neutral-300 dark:border-neutral-700 p-5 rounded-none space-y-2.5">
                     <div className="flex items-center gap-2.5">
                       <span className="font-semibold text-xs sm:text-sm text-foreground">
@@ -325,7 +337,7 @@ export default function Checkout() {
                 )}
 
                 {/* Change View: expanded list of addresses as radio cards */}
-                {!showNewAddressForm && addresses.length > 0 && isAddressListExpanded && (
+                {!addressesLoading && !showNewAddressForm && addresses.length > 0 && isAddressListExpanded && (
                   <div className="space-y-3 animate-in fade-in duration-200">
                     <div className="space-y-2.5">
                       {addresses.map((addr) => {
@@ -399,7 +411,7 @@ export default function Checkout() {
                 )}
 
                 {/* Add New Address Form (or Empty state if no saved addresses) */}
-                {showNewAddressForm && (
+                {!addressesLoading && showNewAddressForm && (
                   <div className="space-y-6 animate-in fade-in duration-200">
                     {addresses.length > 0 && (
                       <div className="pb-2">
