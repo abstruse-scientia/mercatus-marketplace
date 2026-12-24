@@ -86,20 +86,12 @@ export default function Home() {
           accessories.
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Link
-            to="/products"
-            className="bg-foreground text-background border-none px-[28px] py-[13px] text-[13px] font-medium transition-opacity hover:opacity-90"
-          >
-            Shop the collection
-          </Link>
-          <Link
-            to="/about"
-            className="bg-transparent text-foreground border border-border px-[28px] py-[13px] text-[13px] transition-colors hover:bg-[var(--muted)]"
-          >
-            Learn more
-          </Link>
-        </div>
+        <Link
+          to="/products"
+          className="bg-foreground text-background border-none px-[28px] py-[13px] text-[13px] font-medium transition-opacity hover:opacity-90"
+        >
+          Shop the collection
+        </Link>
       </section>
 
       {/* SECTION 2 — CATEGORIES */}

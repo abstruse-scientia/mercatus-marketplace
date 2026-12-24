@@ -279,14 +279,6 @@ export default function Header() {
                         >
                           Cart ({itemCount})
                         </Link>
-
-                        <Link
-                          to="/about"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-foreground/80 hover:text-foreground hover:bg-muted transition-colors"
-                        >
-                          About
-                        </Link>
                       </>
                     )}
                   </div>
