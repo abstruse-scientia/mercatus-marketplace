@@ -25,26 +25,22 @@ export default function Register() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const validate = () => {
+  const validate = (data: typeof formData) => {
     const newErrors: Record<string, string> = {};
-    if (
-      !formData.userName ||
-      formData.userName.length < 2 ||
-      formData.userName.length > 100
-    ) {
+    if (!data.userName || data.userName.length < 2 || data.userName.length > 100) {
       newErrors.userName = "Username must be between 2 and 100 characters.";
     }
-    if (!formData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
       newErrors.email = "Please enter a valid email address.";
     }
     if (
-      !formData.password ||
-      !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}/.test(formData.password)
+      !data.password ||
+      !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}/.test(data.password)
     ) {
       newErrors.password =
         "Password must be at least 8 characters long and contain uppercase, lowercase, number, and special character.";
     }
-    if (formData.password !== formData.confirmPassword) {
+    if (data.password !== data.confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match.";
     }
     setErrors(newErrors);
@@ -55,20 +51,29 @@ export default function Register() {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     // Clear error for field on change
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
+    if (errors[name] || (name === "password" && errors.confirmPassword)) {
+      setErrors((prev) => ({
+        ...prev,
+        [name]: "",
+        ...(name === "password" ? { confirmPassword: "" } : {}),
+      }));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) {
+    const submitData = {
+      ...formData,
+      userName: formData.userName.trim(),
+      email: formData.email.trim(),
+    };
+    if (!validate(submitData)) {
       toast.error("Please fix the validation errors.");
       return;
     }
 
     try {
-      await register(formData);
+      await register(submitData);
       toast.success("Successfully registered!");
       navigate("/home");
     } catch (err: unknown) {
@@ -115,9 +120,13 @@ export default function Register() {
                 className="h-11"
                 value={formData.userName}
                 onChange={handleChange}
+                aria-invalid={Boolean(errors.userName)}
+                aria-describedby={errors.userName ? "userName-error" : undefined}
               />
               {errors.userName && (
-                <span className="text-xs text-destructive">{errors.userName}</span>
+                <span id="userName-error" className="text-xs text-destructive">
+                  {errors.userName}
+                </span>
               )}
             </div>
 
@@ -134,9 +143,13 @@ export default function Register() {
                 className="h-11"
                 value={formData.email}
                 onChange={handleChange}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "email-error" : undefined}
               />
               {errors.email && (
-                <span className="text-xs text-destructive">{errors.email}</span>
+                <span id="email-error" className="text-xs text-destructive">
+                  {errors.email}
+                </span>
               )}
             </div>
 
@@ -154,6 +167,8 @@ export default function Register() {
                   className="h-11 pr-11"
                   value={formData.password}
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? "password-error" : undefined}
                 />
                 <button
                   type="button"
@@ -169,7 +184,9 @@ export default function Register() {
                 </button>
               </div>
               {errors.password && (
-                <span className="text-xs text-destructive">{errors.password}</span>
+                <span id="password-error" className="text-xs text-destructive">
+                  {errors.password}
+                </span>
               )}
             </div>
 
@@ -187,6 +204,10 @@ export default function Register() {
                   className="h-11 pr-11"
                   value={formData.confirmPassword}
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.confirmPassword)}
+                  aria-describedby={
+                    errors.confirmPassword ? "confirmPassword-error" : undefined
+                  }
                 />
                 <button
                   type="button"
@@ -204,7 +225,7 @@ export default function Register() {
                 </button>
               </div>
               {errors.confirmPassword && (
-                <span className="text-xs text-destructive">
+                <span id="confirmPassword-error" className="text-xs text-destructive">
                   {errors.confirmPassword}
                 </span>
               )}

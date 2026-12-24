@@ -113,17 +113,33 @@ export default function OrderConfirmation() {
 
   const handleCancelOrder = async () => {
     if (!orderId) return;
+    if (retryTimeoutRef.current) {
+      clearTimeout(retryTimeoutRef.current);
+      retryTimeoutRef.current = null;
+    }
     try {
       setIsCancelling(true);
       await ordersApi.cancelOrder(Number(orderId));
       toast.success("Order cancelled successfully");
       setShowCancelModal(false);
-      const updatedOrder = await ordersApi.getOrderById(Number(orderId));
-      setOrder(updatedOrder);
     } catch (err: unknown) {
       toast.error(getApiErrorMessage(err, "Failed to cancel order"));
+      if (mountedRef.current) setIsCancelling(false);
+      return;
+    }
+
+    try {
+      const updatedOrder = await ordersApi.getOrderById(Number(orderId));
+      if (mountedRef.current) setOrder(updatedOrder);
+    } catch (err: unknown) {
+      toast.error(
+        getApiErrorMessage(
+          err,
+          "Order cancelled, but failed to refresh order details.",
+        ),
+      );
     } finally {
-      setIsCancelling(false);
+      if (mountedRef.current) setIsCancelling(false);
     }
   };
 

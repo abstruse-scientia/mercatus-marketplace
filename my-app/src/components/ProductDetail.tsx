@@ -31,8 +31,9 @@ export default function ProductDetail() {
   }, []);
 
   const fetchProduct = useCallback(async () => {
-    const parsedId = id ? parseInt(id, 10) : NaN;
-    if (Number.isNaN(parsedId) || parsedId <= 0) {
+    const trimmedId = id?.trim() ?? "";
+    const parsedId = /^\d+$/.test(trimmedId) ? Number(trimmedId) : NaN;
+    if (!Number.isSafeInteger(parsedId) || parsedId <= 0) {
       if (mountedRef.current) {
         setProduct(null);
         setError(null);
@@ -66,6 +67,7 @@ export default function ProductDetail() {
   }, [id]);
 
   useEffect(() => {
+    setQuantity(1);
     void fetchProduct();
   }, [fetchProduct]);
 
@@ -147,14 +149,20 @@ export default function ProductDetail() {
           <div className="flex items-center gap-4 border-t border-border pt-8">
             <div className="flex items-center rounded-none border border-border">
               <button
-                className="px-3 py-2 text-foreground/70 hover:text-foreground transition-colors"
+                type="button"
+                aria-label="Decrease quantity"
+                disabled={isAdding || isInCart || quantity <= 1}
+                className="px-3 py-2 text-foreground/70 hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
               >
                 -
               </button>
               <span className="w-12 text-center font-medium">{quantity}</span>
               <button
-                className="px-3 py-2 text-foreground/70 hover:text-foreground transition-colors"
+                type="button"
+                aria-label="Increase quantity"
+                disabled={isAdding || isInCart}
+                className="px-3 py-2 text-foreground/70 hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 onClick={() => setQuantity(quantity + 1)}
               >
                 +
