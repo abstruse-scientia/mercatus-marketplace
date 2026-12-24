@@ -176,8 +176,6 @@ export default function Orders() {
     );
   };
 
-  const lifetimeTotal = orders.reduce((sum, o) => sum + o.totalAmount, 0);
-
   return (
     <div className="w-full min-h-[calc(100vh-3.5rem)] bg-background">
       <div className="w-full px-4 md:px-6 py-4 sm:py-5">
@@ -193,62 +191,53 @@ export default function Orders() {
             </p>
           </div>
 
-          {/* Option B Tabs: Integrated Counts & Lifetime Spend */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1">
-            <div className="flex gap-6 md:gap-8 text-xs font-bold tracking-wider uppercase overflow-x-auto">
-              <button
-                onClick={() => handleTabChange("ALL")}
-                className={`pb-3 border-b-2 whitespace-nowrap transition-colors ${
-                  activeTab === "ALL"
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                All Orders{" "}
-                {tabCounts.ALL !== null && (
-                  <span className="ml-1 text-[11px] opacity-70">
-                    ({tabCounts.ALL})
-                  </span>
-                )}
-              </button>
-              <button
-                onClick={() => handleTabChange("CONFIRMED")}
-                className={`pb-3 border-b-2 whitespace-nowrap transition-colors ${
-                  activeTab === "CONFIRMED"
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Confirmed{" "}
-                {tabCounts.CONFIRMED !== null && (
-                  <span className="ml-1 text-[11px] opacity-70">
-                    ({tabCounts.CONFIRMED})
-                  </span>
-                )}
-              </button>
-              <button
-                onClick={() => handleTabChange("CANCELLED")}
-                className={`pb-3 border-b-2 whitespace-nowrap transition-colors ${
-                  activeTab === "CANCELLED"
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Cancelled{" "}
-                {tabCounts.CANCELLED !== null && (
-                  <span className="ml-1 text-[11px] opacity-70">
-                    ({tabCounts.CANCELLED})
-                  </span>
-                )}
-              </button>
-            </div>
-
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground pb-2 sm:pb-0">
-              Lifetime Spend:{" "}
-              <span className="font-extrabold tabular-nums text-foreground ml-1">
-                {formatPrice(lifetimeTotal)}
-              </span>
-            </div>
+          {/* Option B Tabs: Integrated Counts */}
+          <div className="flex gap-6 md:gap-8 text-xs font-bold tracking-wider uppercase overflow-x-auto pb-1">
+            <button
+              onClick={() => handleTabChange("ALL")}
+              className={`pb-3 border-b-2 whitespace-nowrap transition-colors ${
+                activeTab === "ALL"
+                  ? "border-foreground text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              All Orders{" "}
+              {tabCounts.ALL !== null && (
+                <span className="ml-1 text-[11px] opacity-70">
+                  ({tabCounts.ALL})
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => handleTabChange("CONFIRMED")}
+              className={`pb-3 border-b-2 whitespace-nowrap transition-colors ${
+                activeTab === "CONFIRMED"
+                  ? "border-foreground text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Confirmed{" "}
+              {tabCounts.CONFIRMED !== null && (
+                <span className="ml-1 text-[11px] opacity-70">
+                  ({tabCounts.CONFIRMED})
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => handleTabChange("CANCELLED")}
+              className={`pb-3 border-b-2 whitespace-nowrap transition-colors ${
+                activeTab === "CANCELLED"
+                  ? "border-foreground text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Cancelled{" "}
+              {tabCounts.CANCELLED !== null && (
+                <span className="ml-1 text-[11px] opacity-70">
+                  ({tabCounts.CANCELLED})
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
@@ -382,16 +371,13 @@ export default function Orders() {
                                 />
                               </div>
 
-                              <div className="flex-1 min-w-0 space-y-1">
+                              <div className="flex-1 min-w-0">
                                 <Link
                                   to={`/products/${item.productId}`}
                                   className="text-sm font-semibold text-foreground hover:underline line-clamp-2 block"
                                 >
                                   {item.productName}
                                 </Link>
-                                <p className="text-xs font-medium text-muted-foreground">
-                                  Qty: 1
-                                </p>
                               </div>
                             </div>
                           </div>
