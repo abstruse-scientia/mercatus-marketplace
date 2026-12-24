@@ -7,6 +7,7 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 // create axios instance with BASE_URL
 export const apiClient = axios.create({
   baseURL: BASE_URL,
+  timeout: 15000,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
@@ -105,11 +106,18 @@ apiClient.interceptors.response.use(
       }
 
       try {
-        const { data } = await axios.post(`${BASE_URL}/auth/refresh`, {
-          refreshToken: refreshToken,
-        }); //  API request for new refresh token succeeds
+        const { data } = await axios.post<{
+          accessToken: string;
+          refreshToken: string;
+        }>(
+          `${BASE_URL}/auth/refresh`,
+          {
+            refreshToken: refreshToken,
+          },
+          { timeout: 15000 },
+        ); //  API request for new refresh token succeeds
 
-        const newJwtToken = data.jwtToken;
+        const newJwtToken = data.accessToken;
         const newRefreshToken = data.refreshToken;
 
         setTokens(newJwtToken, newRefreshToken);
@@ -119,8 +127,18 @@ apiClient.interceptors.response.use(
         return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError as AxiosError, null);
-        logout();
-        window.location.href = "/login";
+        const status = axios.isAxiosError(refreshError)
+          ? refreshError.response?.status
+          : undefined;
+        if (status !== undefined && status >= 400 && status < 500) {
+          useAuthStore.setState({
+            user: null,
+            jwtToken: null,
+            refreshToken: null,
+            isAuthenticated: false,
+          });
+          window.location.href = "/login";
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

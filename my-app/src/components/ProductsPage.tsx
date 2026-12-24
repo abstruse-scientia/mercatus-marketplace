@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { productsApi } from "../api/products.api";
 import type { Product, PageResponse } from "../types";
@@ -10,6 +10,9 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
+import { Spinner } from "./ui/Spinner";
+import { EmptyState } from "./ui/EmptyState";
+import { ErrorState } from "./ui/ErrorState";
 
 const SORT_OPTIONS = [
   { value: "createdAt,desc", label: "NEWEST TO OLDEST" },
@@ -24,7 +27,9 @@ export default function ProductsPage() {
   // URL States
   const category = searchParams.get("category") || "all";
   const search = searchParams.get("search") || "";
-  const page = parseInt(searchParams.get("page") || "0", 10);
+  const rawPage = searchParams.get("page");
+  const parsedPage = rawPage && /^\d+$/.test(rawPage) ? Number(rawPage) : 0;
+  const page = Number.isSafeInteger(parsedPage) ? parsedPage : 0;
   const sort = searchParams.get("sort") || "createdAt,desc";
 
   const [categories, setCategories] = useState<string[]>([]);
@@ -32,6 +37,15 @@ export default function ProductsPage() {
     useState<PageResponse<Product> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isInitialMount, setIsInitialMount] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
 
   // Fetch Categories
@@ -49,48 +63,45 @@ export default function ProductsPage() {
   }, []);
 
   // Fetch Products
-  useEffect(() => {
-    let mounted = true;
+  const fetchProducts = useCallback(async () => {
     setIsLoading(true);
+    setLoadError(null);
 
-    const fetchProducts = async () => {
-      try {
-        let res: PageResponse<Product>;
-        const size = 12;
+    try {
+      let res: PageResponse<Product>;
+      const size = 12;
 
-        if (search) {
-          res = await productsApi.searchProducts(search, { page, size, sort });
-        } else if (category && category !== "all") {
-          res = await productsApi.listProductsByCategoryName(category, {
-            page,
-            size,
-            sort,
-          });
-        } else {
-          res = await productsApi.listProducts({ page, size, sort });
-        }
-
-        if (mounted) {
-          setProductsPage(res);
-          setIsInitialMount(false);
-        }
-      } catch {
-        if (mounted) {
-
-          setIsInitialMount(false);
-        }
-      } finally {
-        if (mounted) {
-          setIsLoading(false);
-        }
+      if (search) {
+        res = await productsApi.searchProducts(search, { page, size, sort });
+      } else if (category && category !== "all") {
+        res = await productsApi.listProductsByCategoryName(category, {
+          page,
+          size,
+          sort,
+        });
+      } else {
+        res = await productsApi.listProducts({ page, size, sort });
       }
-    };
 
-    fetchProducts();
-    return () => {
-      mounted = false;
-    };
+      if (mountedRef.current) {
+        setProductsPage(res);
+        setIsInitialMount(false);
+      }
+    } catch {
+      if (mountedRef.current) {
+        setLoadError("Failed to load products.");
+        setIsInitialMount(false);
+      }
+    } finally {
+      if (mountedRef.current) {
+        setIsLoading(false);
+      }
+    }
   }, [category, search, page, sort]);
+
+  useEffect(() => {
+    void fetchProducts();
+  }, [fetchProducts]);
 
   const updateParams = (updates: Record<string, string | null>) => {
     const nextParams = new URLSearchParams(searchParams);
@@ -107,8 +118,9 @@ export default function ProductsPage() {
 
   if (isInitialMount) {
     return (
-      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-background">
-        <div className="font-mono text-sm tracking-widest text-foreground">
+      <div className="flex min-h-[calc(100vh-4rem)] w-full flex-col items-center justify-center gap-3 bg-background px-4 md:px-6 py-20">
+        <Spinner />
+        <div className="text-sm tracking-widest text-foreground">
           {"> ESTABLISHING ARCHIVE CONNECTION..."}
         </div>
       </div>
@@ -118,17 +130,17 @@ export default function ProductsPage() {
   const allCategories = ["all", ...categories];
 
   return (
-    <div className="min-h-screen bg-background px-4 py-8 md:px-8">
+    <div className="min-h-screen w-full bg-background px-4 py-8 md:px-6">
       {/* Top-Level Control Board */}
-      <div className="mx-auto max-w-7xl mb-12">
+      <div className="w-full mb-12">
         <div className="mb-8">
-          <nav className="font-mono text-[10px] uppercase tracking-widest opacity-60 mb-4">
+          <nav className="text-[10px] uppercase tracking-widest opacity-60 mb-4">
             <Link to="/home" className="hover:opacity-100 transition-opacity">
               HOME
             </Link>{" "}
             / COLLECTION
           </nav>
-          <h1 className="text-4xl font-bold tracking-tight uppercase">
+          <h1 className="heading-page">
             THE ARCHIVE
           </h1>
         </div>
@@ -153,12 +165,12 @@ export default function ProductsPage() {
         </div>
 
         {search && (
-          <div className="flex items-center gap-3 mb-6 p-3 bg-muted/40 border border-border rounded-lg text-sm">
+          <div className="flex items-center gap-3 mb-6 p-3 bg-muted/40 border border-border rounded-none text-sm">
             <span className="text-muted-foreground">Search results for:</span>
             <span className="font-bold text-foreground">"{search}"</span>
             <button
               onClick={() => updateParams({ search: null, category: "all", page: "0" })}
-              className="ml-auto text-xs uppercase font-mono tracking-wider underline hover:text-foreground text-muted-foreground cursor-pointer"
+              className="ml-auto text-xs uppercase tracking-wider underline hover:text-foreground text-muted-foreground cursor-pointer"
             >
               Clear search
             </button>
@@ -167,7 +179,7 @@ export default function ProductsPage() {
 
         <div className="flex items-center gap-4 pb-4 border-b border-border/40">
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center gap-2 bg-transparent border-none text-xs font-mono uppercase focus:ring-0 cursor-pointer outline-none text-foreground/80 hover:text-foreground transition-colors">
+            <DropdownMenuTrigger className="flex items-center gap-2 bg-transparent border-none text-xs uppercase focus:ring-0 cursor-pointer outline-none text-foreground/80 hover:text-foreground transition-colors">
               {SORT_OPTIONS.find((opt) => opt.value === sort)?.label || "SORT BY"}
               <ChevronDown className="h-4 w-4" />
             </DropdownMenuTrigger>
@@ -176,7 +188,7 @@ export default function ProductsPage() {
                 <DropdownMenuItem
                   key={opt.value}
                   onClick={() => updateParams({ sort: opt.value, page: "0" })}
-                  className="cursor-pointer rounded-none py-2.5 px-3 text-xs font-mono uppercase tracking-wider"
+                  className="cursor-pointer rounded-none py-2.5 px-3 text-xs uppercase tracking-wider"
                 >
                   {opt.label}
                 </DropdownMenuItem>
@@ -188,32 +200,45 @@ export default function ProductsPage() {
 
       {/* Retain and Fade grid container */}
       <div
-        className={`mx-auto max-w-7xl transition-opacity duration-300 ${isLoading ? "opacity-40 pointer-events-none" : "opacity-100"}`}
+        className={`w-full transition-opacity duration-300 ${isLoading ? "opacity-40 pointer-events-none" : "opacity-100"}`}
       >
-        {productsPage?.content.length === 0 ? (
-          <div className="py-24 text-center font-mono text-sm tracking-widest uppercase opacity-60">
-            [ NO DATA FOUND ]
+        {loadError && !isLoading ? (
+          <ErrorState
+            message={loadError}
+            onRetry={() => {
+              void fetchProducts();
+            }}
+          />
+        ) : isLoading && !productsPage ? (
+          <div className="w-full px-4 md:px-6 py-20 flex items-center justify-center">
+            <Spinner />
           </div>
+        ) : !productsPage || productsPage.content.length === 0 ? (
+          <EmptyState title="[ NO DATA FOUND ]" />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {productsPage?.content.map((product) => (
-              <ProductCard key = {product.id} product={product}/>
+            {productsPage.content.map((product) => (
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
 
         {/* Minimalist Pagination */}
-        {productsPage && productsPage.totalPages > 1 && (
-          <div className="mt-16 flex items-center justify-center gap-6 font-mono text-sm tracking-wider">
+        {!loadError && productsPage && productsPage.totalPages > 1 && (
+          <div className="mt-16 flex items-center justify-center gap-6 text-sm tracking-wider">
             <button
               disabled={page === 0}
-              onClick={() => updateParams({ page: (page - 1).toString() })}
+              onClick={() =>
+                updateParams({
+                  page: Math.min(page - 1, productsPage.totalPages - 1).toString(),
+                })
+              }
               className="hover:opacity-100 opacity-60 disabled:opacity-30 disabled:cursor-not-allowed transition-opacity uppercase"
             >
               {"< PREV"}
             </button>
 
-            <div className="flex gap-4">
+            <div className="flex gap-4 tabular-nums">
               {Array.from({ length: productsPage.totalPages }).map((_, i) => (
                 <button
                   key={i}
@@ -226,7 +251,7 @@ export default function ProductsPage() {
             </div>
 
             <button
-              disabled={page === productsPage.totalPages - 1}
+              disabled={page >= productsPage.totalPages - 1}
               onClick={() => updateParams({ page: (page + 1).toString() })}
               className="hover:opacity-100 opacity-60 disabled:opacity-30 disabled:cursor-not-allowed transition-opacity uppercase"
             >

@@ -7,10 +7,11 @@ import AddressForm from "@/features/addresses/components/AddressForm";
 import OrderSummary from "@/features/checkout/components/OrderSummary";
 import { usePayment } from "@/features/checkout/hooks/usePayment";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/Spinner";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 import type { AddressRequest } from "@/types";
 import toast from "react-hot-toast";
-import { Loader2 } from "lucide-react";
 
 interface SavedAddress {
   id: number;
@@ -21,6 +22,10 @@ interface SavedAddress {
   zip: string;
   phone: string;
   isDefault: boolean;
+}
+
+function formatAddressLine(flatHouse: string, area?: string): string {
+  return area && area !== "N/A" ? `${flatHouse}, ${area}` : flatHouse;
 }
 
 type CheckoutStep = "shipping" | "payment";
@@ -79,7 +84,7 @@ export default function Checkout() {
         const mapped: SavedAddress[] = addrList.map((a) => ({
           id: a.addressId,
           name: a.fullName,
-          line: `${a.flatHouse}${a.area && a.area !== "N/A" ? `, ${a.area}` : ""}`,
+          line: formatAddressLine(a.flatHouse, a.area),
           city: a.city,
           state: a.state,
           zip: a.pincode,
@@ -132,7 +137,7 @@ export default function Checkout() {
       const newSavedAddress: SavedAddress = {
         id: res.addressId,
         name: data.fullName,
-        line: `${data.flatHouse}, ${data.area}`,
+        line: formatAddressLine(data.flatHouse, data.area),
         city: data.city,
         state: data.state,
         zip: data.pincode,
@@ -146,14 +151,7 @@ export default function Checkout() {
       setIsAddressListExpanded(false);
       toast.success("Address added");
     } catch (error: unknown) {
-      const responseData = (
-        error as { response?: { data?: { errorMessage?: unknown } } }
-      )?.response?.data;
-      const errMessage =
-        typeof responseData?.errorMessage === "string"
-          ? responseData.errorMessage
-          : undefined;
-      toast.error(errMessage || "Failed to save address");
+      toast.error(getApiErrorMessage(error, "Failed to save address"));
     } finally {
       setIsSavingAddress(false);
     }
@@ -199,11 +197,11 @@ export default function Checkout() {
     });
   };
 
-  if (!hasFetched || cartLoading || addressesLoading) {
+  if (!hasFetched || cartLoading) {
     return (
-      <div className="w-full bg-background text-foreground min-h-[calc(100vh-3.5rem)] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">Loading your checkout…</p>
+      <div className="w-full bg-background text-foreground min-h-[calc(100vh-3.5rem)] px-4 md:px-6 py-20 flex flex-col items-center justify-center gap-3">
+        <Spinner />
+        <p className="text-xs text-muted-foreground">Loading your checkout…</p>
       </div>
     );
   }
@@ -211,19 +209,12 @@ export default function Checkout() {
   if (cartError && !cart) {
     return (
       <div className="w-full min-h-[calc(100vh-3.5rem)] bg-background text-foreground">
-        <div className="w-full px-4 md:px-6 py-16 sm:py-24 text-center space-y-4">
-          <p className="text-sm font-medium text-destructive">{cartError}</p>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              void fetchCart();
-            }}
-            className="rounded-none"
-          >
-            Retry
-          </Button>
-        </div>
+        <ErrorState
+          message={cartError}
+          onRetry={() => {
+            void fetchCart();
+          }}
+        />
       </div>
     );
   }
@@ -280,10 +271,10 @@ export default function Checkout() {
               <div className="space-y-6">
                 {/* Section Header with 1px black rule and Change/Done link */}
                 <div className="flex items-center justify-between border-b border-black dark:border-white pb-3">
-                  <h1 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-foreground">
+                  <h1 className="heading-page text-foreground">
                     Shipping address
                   </h1>
-                  {addresses.length > 0 && !showNewAddressForm && (
+                  {!addressesLoading && addresses.length > 0 && !showNewAddressForm && (
                     <button
                       type="button"
                       onClick={() => setIsAddressListExpanded((prev) => !prev)}
@@ -294,11 +285,19 @@ export default function Checkout() {
                   )}
                 </div>
 
+                {/* Inline Address Loading */}
+                {addressesLoading && (
+                  <div className="border border-border p-5 rounded-none flex items-center gap-3 text-xs text-muted-foreground">
+                    <Spinner />
+                    <span>Loading addresses…</span>
+                  </div>
+                )}
+
                 {/* Inline Address Load Error */}
-                {addressesError && (
-                  <div className="border border-destructive/30 bg-destructive/10 p-5 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                {!addressesLoading && addressesError && (
+                  <div className="border border-destructive p-5 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <p className="text-xs font-medium text-destructive">
-                      Couldn&apos;t load addresses
+                      {addressesError}
                     </p>
                     <Button
                       type="button"
@@ -313,7 +312,7 @@ export default function Checkout() {
                 )}
 
                 {/* Default View: show only selected address as bordered card */}
-                {!addressesError && !showNewAddressForm && addresses.length > 0 && !isAddressListExpanded && (
+                {!addressesLoading && !addressesError && !showNewAddressForm && addresses.length > 0 && !isAddressListExpanded && (
                   <div className="border border-neutral-300 dark:border-neutral-700 p-5 rounded-none space-y-2.5">
                     <div className="flex items-center gap-2.5">
                       <span className="font-semibold text-xs sm:text-sm text-foreground">
@@ -338,7 +337,7 @@ export default function Checkout() {
                 )}
 
                 {/* Change View: expanded list of addresses as radio cards */}
-                {!showNewAddressForm && addresses.length > 0 && isAddressListExpanded && (
+                {!addressesLoading && !showNewAddressForm && addresses.length > 0 && isAddressListExpanded && (
                   <div className="space-y-3 animate-in fade-in duration-200">
                     <div className="space-y-2.5">
                       {addresses.map((addr) => {
@@ -412,7 +411,7 @@ export default function Checkout() {
                 )}
 
                 {/* Add New Address Form (or Empty state if no saved addresses) */}
-                {showNewAddressForm && (
+                {!addressesLoading && showNewAddressForm && (
                   <div className="space-y-6 animate-in fade-in duration-200">
                     {addresses.length > 0 && (
                       <div className="pb-2">
@@ -444,7 +443,7 @@ export default function Checkout() {
                 {/* Chosen Address Summary Card with "Change" Link */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between border-b border-black dark:border-white pb-3">
-                    <h2 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-foreground">
+                    <h2 className="heading-section">
                       Shipping to
                     </h2>
                     <button
@@ -484,7 +483,7 @@ export default function Checkout() {
                 {/* Payment Method Block */}
                 <div className="space-y-4">
                   <div className="border-b border-black dark:border-white pb-3">
-                    <h2 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-foreground">
+                    <h2 className="heading-section">
                       Payment method
                     </h2>
                   </div>
@@ -500,6 +499,9 @@ export default function Checkout() {
                     </div>
                     <p className="text-xs text-muted-foreground pl-7 leading-relaxed">
                       All standard cards (Visa, MasterCard, RuPay), UPI (Google Pay, PhonePe, Paytm), and NetBanking are accepted through an encrypted 256-bit payment gateway.
+                    </p>
+                    <p className="text-xs font-medium text-foreground pl-7">
+                      Test mode: you are charged one-tenth of the total.
                     </p>
                   </div>
                 </div>

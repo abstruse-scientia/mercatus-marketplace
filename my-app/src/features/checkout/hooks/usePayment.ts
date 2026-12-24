@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { ordersApi } from "@/api/orders.api";
 import { useAuthStore } from "@/store/authStore";
 import { useCartStore } from "@/store/cartStore";
+import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 import type { PaymentResponse } from "@/types";
 import {
   loadRazorpayScript,
@@ -231,14 +232,7 @@ export const usePayment = () => {
       });
       rzp.open();
     } catch (error: unknown) {
-      const responseData = (
-        error as { response?: { data?: { errorMessage?: unknown } } }
-      )?.response?.data;
-      const errMessage =
-        typeof responseData?.errorMessage === "string"
-          ? responseData.errorMessage
-          : undefined;
-      toast.error(errMessage || "Failed to initiate payment");
+      toast.error(getApiErrorMessage(error, "Failed to initiate payment"));
       setIsPaying(false);
     }
   };

@@ -4,7 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
-import cameraPic from "../assets/images/camera-pic.jpg";
+import loginPagePic from "../assets/login-page-pic.jpg";
 import { useAuthStore } from "../store/authStore";
 import { getApiErrorMessage } from "@/utils/getApiErrorMessage";
 
@@ -25,26 +25,22 @@ export default function Register() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const validate = () => {
+  const validate = (data: typeof formData) => {
     const newErrors: Record<string, string> = {};
-    if (
-      !formData.userName ||
-      formData.userName.length < 2 ||
-      formData.userName.length > 100
-    ) {
+    if (!data.userName || data.userName.length < 2 || data.userName.length > 100) {
       newErrors.userName = "Username must be between 2 and 100 characters.";
     }
-    if (!formData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
       newErrors.email = "Please enter a valid email address.";
     }
     if (
-      !formData.password ||
-      !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}/.test(formData.password)
+      !data.password ||
+      !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}/.test(data.password)
     ) {
       newErrors.password =
         "Password must be at least 8 characters long and contain uppercase, lowercase, number, and special character.";
     }
-    if (formData.password !== formData.confirmPassword) {
+    if (data.password !== data.confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match.";
     }
     setErrors(newErrors);
@@ -55,20 +51,29 @@ export default function Register() {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     // Clear error for field on change
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
+    if (errors[name] || (name === "password" && errors.confirmPassword)) {
+      setErrors((prev) => ({
+        ...prev,
+        [name]: "",
+        ...(name === "password" ? { confirmPassword: "" } : {}),
+      }));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) {
+    const submitData = {
+      ...formData,
+      userName: formData.userName.trim(),
+      email: formData.email.trim(),
+    };
+    if (!validate(submitData)) {
       toast.error("Please fix the validation errors.");
       return;
     }
 
     try {
-      await register(formData);
+      await register(submitData);
       toast.success("Successfully registered!");
       navigate("/home");
     } catch (err: unknown) {
@@ -81,21 +86,19 @@ export default function Register() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-12">
-      <section className="card-modern grid min-h-[580px] md:grid-cols-[2.5fr_2.75fr] overflow-hidden">
-        {/* Left: Image */}
-        <div className="hidden md:block relative bg-muted/20">
-          <img
-            src={cameraPic}
-            alt="Vintage camera"
-            className="h-full w-full object-cover"
-          />
-        </div>
+    <main className="w-full min-h-[calc(100vh-3.5rem)] grid grid-cols-1 md:grid-cols-2">
+      <div className="hidden md:block relative bg-muted">
+        <img
+          src={loginPagePic}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+      </div>
 
-        {/* Right: Form */}
-        <div className="flex flex-col justify-center gap-8 p-8 md:p-12">
+      <div className="flex items-center justify-center px-4 sm:px-8 py-12">
+        <div className="w-full max-w-sm flex flex-col gap-6 sm:gap-8">
           <div className="space-y-1">
-            <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
+            <h1 className="heading-page">
               Create an account
             </h1>
             <p className="text-sm text-foreground/70">
@@ -117,9 +120,13 @@ export default function Register() {
                 className="h-11"
                 value={formData.userName}
                 onChange={handleChange}
+                aria-invalid={Boolean(errors.userName)}
+                aria-describedby={errors.userName ? "userName-error" : undefined}
               />
               {errors.userName && (
-                <span className="text-xs text-destructive">{errors.userName}</span>
+                <span id="userName-error" className="text-xs text-destructive">
+                  {errors.userName}
+                </span>
               )}
             </div>
 
@@ -136,9 +143,13 @@ export default function Register() {
                 className="h-11"
                 value={formData.email}
                 onChange={handleChange}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "email-error" : undefined}
               />
               {errors.email && (
-                <span className="text-xs text-destructive">{errors.email}</span>
+                <span id="email-error" className="text-xs text-destructive">
+                  {errors.email}
+                </span>
               )}
             </div>
 
@@ -156,12 +167,14 @@ export default function Register() {
                   className="h-11 pr-11"
                   value={formData.password}
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? "password-error" : undefined}
                 />
                 <button
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((s) => !s)}
-                  className="absolute inset-y-0 right-0 my-auto mr-2 inline-flex size-9 items-center justify-center rounded-md hover:bg-muted transition-colors"
+                  className="absolute inset-y-0 right-0 my-auto mr-2 inline-flex size-9 items-center justify-center rounded-none hover:bg-muted transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="size-4" />
@@ -171,7 +184,9 @@ export default function Register() {
                 </button>
               </div>
               {errors.password && (
-                <span className="text-xs text-destructive">{errors.password}</span>
+                <span id="password-error" className="text-xs text-destructive">
+                  {errors.password}
+                </span>
               )}
             </div>
 
@@ -189,6 +204,10 @@ export default function Register() {
                   className="h-11 pr-11"
                   value={formData.confirmPassword}
                   onChange={handleChange}
+                  aria-invalid={Boolean(errors.confirmPassword)}
+                  aria-describedby={
+                    errors.confirmPassword ? "confirmPassword-error" : undefined
+                  }
                 />
                 <button
                   type="button"
@@ -196,7 +215,7 @@ export default function Register() {
                     showConfirmPassword ? "Hide password" : "Show password"
                   }
                   onClick={() => setShowConfirmPassword((s) => !s)}
-                  className="absolute inset-y-0 right-0 my-auto mr-2 inline-flex size-9 items-center justify-center rounded-md hover:bg-muted transition-colors"
+                  className="absolute inset-y-0 right-0 my-auto mr-2 inline-flex size-9 items-center justify-center rounded-none hover:bg-muted transition-colors"
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="size-4" />
@@ -206,7 +225,7 @@ export default function Register() {
                 </button>
               </div>
               {errors.confirmPassword && (
-                <span className="text-xs text-destructive">
+                <span id="confirmPassword-error" className="text-xs text-destructive">
                   {errors.confirmPassword}
                 </span>
               )}
@@ -215,7 +234,7 @@ export default function Register() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="mt-2 h-11 rounded-lg bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
+              className="mt-2 h-11 rounded-none bg-foreground text-background hover:bg-foreground/90 disabled:opacity-50"
             >
               {isLoading ? "Signing up..." : "Sign up"}
             </Button>
@@ -228,7 +247,7 @@ export default function Register() {
             </p>
           </form>
         </div>
-      </section>
+      </div>
     </main>
   );
 }

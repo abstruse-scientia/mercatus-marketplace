@@ -1,9 +1,15 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import axios from "axios";
 import { productsApi } from "../api/products.api";
 import type { Product } from "../types";
 import { useCartStore } from "@/store/cartStore";
 import toast from "react-hot-toast";
+import { formatPrice } from "../utils/formatPrice";
+import { getApiErrorMessage } from "../utils/getApiErrorMessage";
+import { Spinner } from "./ui/Spinner";
+import { ErrorState } from "./ui/ErrorState";
+import { ProductImage } from "./ui/ProductImage";
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -14,61 +20,82 @@ export default function ProductDetail() {
 
   const [isAdding, setIsAdding] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
+  const cartItems = useCartStore((state) => state.cart?.items) || [];
+  const mountedRef = useRef(true);
 
   useEffect(() => {
-    let isMounted = true;
-    const fetchProduct = async () => {
-      try {
-        setLoading(true);
-        if (!id) throw new Error("No product ID provided");
-        const data = await productsApi.getProduct(parseInt(id, 10));
-        if (isMounted) {
-          setProduct(data);
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const fetchProduct = useCallback(async () => {
+    const trimmedId = id?.trim() ?? "";
+    const parsedId = /^\d+$/.test(trimmedId) ? Number(trimmedId) : NaN;
+    if (!Number.isSafeInteger(parsedId) || parsedId <= 0) {
+      if (mountedRef.current) {
+        setProduct(null);
+        setError(null);
+        setLoading(false);
+      }
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await productsApi.getProduct(parsedId);
+      if (mountedRef.current) {
+        setProduct(data);
+        setError(null);
+      }
+    } catch (err: unknown) {
+      if (mountedRef.current) {
+        if (axios.isAxiosError(err) && err.response?.status === 404) {
+          setProduct(null);
           setError(null);
-        }
-      } catch {
-        if (isMounted) {
+        } else {
           setError("Failed to load product details.");
         }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
       }
-    };
-
-    fetchProduct();
-    return () => {
-      isMounted = false;
-    };
+    } finally {
+      if (mountedRef.current) {
+        setLoading(false);
+      }
+    }
   }, [id]);
+
+  useEffect(() => {
+    setQuantity(1);
+    void fetchProduct();
+  }, [fetchProduct]);
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-8 animate-pulse">
-        <div className="flex flex-col md:flex-row gap-8">
-          <div className="w-full md:w-1/2 h-96 bg-muted rounded-xl" />
-          <div className="w-full md:w-1/2 space-y-4 pt-4">
-            <div className="h-4 w-24 bg-muted rounded-full" />
-            <div className="h-8 w-3/4 bg-muted rounded" />
-            <div className="h-6 w-32 bg-muted rounded" />
-            <div className="h-24 w-full bg-muted rounded" />
-            <div className="h-12 w-48 bg-muted rounded" />
-          </div>
-        </div>
+      <div className="w-full px-4 md:px-6 py-20 flex items-center justify-center">
+        <Spinner />
       </div>
     );
   }
 
   if (error || !product) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-24 text-center">
-        <h2 className="text-2xl font-bold text-foreground mb-4">
-          {error || "Product not found"}
-        </h2>
+      <div className="w-full px-4 md:px-6 py-20 text-center space-y-6">
+        <ErrorState
+          message={error || "Product not found"}
+          onRetry={
+            error
+              ? () => {
+                  void fetchProduct();
+                }
+              : undefined
+          }
+          className="px-0 py-0"
+        />
         <Link
           to="/"
-          className = "text-foreground/70 hover:text-foreground font-medium"
+          className="inline-block text-foreground/70 hover:text-foreground font-medium"
         >
           &larr; Back to catalog
         </Link>
@@ -76,8 +103,10 @@ export default function ProductDetail() {
     );
   }
 
+  const isInCart = cartItems.some((item) => item.productId === product.id);
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="w-full px-4 md:px-6 py-8">
       <div className="mb-6">
         <Link
           to="/"
@@ -90,11 +119,11 @@ export default function ProductDetail() {
       <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
         {/* Product Image */}
         <div className="w-full md:w-1/2">
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-muted">
-            <img
+          <div className="relative aspect-square w-full overflow-hidden bg-muted">
+            <ProductImage
               src={product.primaryImageUrl}
               alt={product.name}
-              className="h-full w-full object-contain"
+              className="object-contain"
             />
           </div>
         </div>
@@ -102,7 +131,7 @@ export default function ProductDetail() {
         {/* Product Info */}
         <div className="w-full md:w-1/2 flex flex-col justify-center">
           {product.categoryName && (
-            <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground/50 mb-4 w-fit">
+            <span className="inline-flex items-center rounded-none bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground/50 mb-4 w-fit">
               {product.categoryName}
             </span>
           )}
@@ -110,24 +139,30 @@ export default function ProductDetail() {
             {product.name}
           </h1>
           <div className="text-2xl font-semibold text-foreground mb-6">
-            ${product.price}
+            {formatPrice(product.price)}
           </div>
 
-          <div className="prose prose-sm sm:prose-base dark:prose-invert text-foreground/80 mb-8">
+          <div className="prose prose-sm sm:prose-base dark:prose-invert max-w-2xl text-foreground/80 mb-8">
             <p>{product.description}</p>
           </div>
 
           <div className="flex items-center gap-4 border-t border-border pt-8">
-            <div className="flex items-center rounded-md border border-border">
+            <div className="flex items-center rounded-none border border-border">
               <button
-                className="px-3 py-2 text-foreground/70 hover:text-foreground transition-colors"
+                type="button"
+                aria-label="Decrease quantity"
+                disabled={isAdding || isInCart || quantity <= 1}
+                className="px-3 py-2 text-foreground/70 hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
               >
                 -
               </button>
               <span className="w-12 text-center font-medium">{quantity}</span>
               <button
-                className="px-3 py-2 text-foreground/70 hover:text-foreground transition-colors"
+                type="button"
+                aria-label="Increase quantity"
+                disabled={isAdding || isInCart}
+                className="px-3 py-2 text-foreground/70 hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 onClick={() => setQuantity(quantity + 1)}
               >
                 +
@@ -135,21 +170,22 @@ export default function ProductDetail() {
             </div>
 
             <button
-              disabled={isAdding}
+              type="button"
+              disabled={isAdding || isInCart}
               onClick={async () => {
                 try {
                   setIsAdding(true);
                   await addItem(product.id, quantity);
                   toast.success(`Added ${quantity} ${product.name} to cart`);
-                } catch {
-                  toast.error("Failed to add to cart");
+                } catch (err: unknown) {
+                  toast.error(getApiErrorMessage(err, "Failed to add to cart"));
                 } finally {
                   setIsAdding(false);
                 }
               }}
-              className="flex-1 rounded-none bg-foreground px-8 py-3 text-base font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50 sm:flex-none"
+              className="flex-1 rounded-none bg-foreground px-8 py-3 text-base font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed sm:flex-none"
             >
-              {isAdding ? "Adding..." : "Add to Cart"}
+              {isAdding ? "Adding..." : isInCart ? "In Cart" : "Add to Cart"}
             </button>
           </div>
         </div>

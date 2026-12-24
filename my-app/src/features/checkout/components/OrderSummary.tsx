@@ -1,12 +1,10 @@
-import { useState } from "react";
-import toast from "react-hot-toast";
 import type { CartItem } from "@/types";
+import { formatPrice } from "@/utils/formatPrice";
+import { ProductImage } from "@/components/ui/ProductImage";
 
 export interface OrderSummaryProps {
   items: CartItem[];
   subtotal: number;
-  shippingCost?: number;
-  estimatedTaxes?: number;
   currentStep: "shipping" | "payment";
   isContinueDisabled: boolean;
   continueLabel: string;
@@ -23,17 +21,9 @@ const formatItemTitle = (fullName: string) => {
   return { brand: parts[0], model: parts.slice(1).join(" ") };
 };
 
-const formatCurrency = (amount: number) =>
-  amount.toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-
 export default function OrderSummary({
   items,
   subtotal,
-  shippingCost = 9.0,
-  estimatedTaxes = 5.0,
   currentStep,
   isContinueDisabled,
   continueLabel,
@@ -41,18 +31,14 @@ export default function OrderSummary({
   onContinueToPayment,
   onPay,
 }: OrderSummaryProps) {
-  // for promo code content (can be ignored)
-  const [showPromo, setShowPromo] = useState(false);
-  const [promoCode, setPromoCode] = useState("");
-
-  const total = subtotal + shippingCost + estimatedTaxes;
+  const total = subtotal;
 
   return (
     <div className="w-full min-[960px]:w-[400px] shrink-0">
       <div className="sticky top-[80px] space-y-6">
         {/* Order summary heading with 1px black rule */}
         <div className="border-b border-black dark:border-white pb-3">
-          <h2 className="text-xs sm:text-sm font-bold uppercase tracking-widest text-foreground">
+          <h2 className="heading-section">
             Order summary
           </h2>
         </div>
@@ -68,17 +54,11 @@ export default function OrderSummary({
               >
                 {/* 3:4 portrait thumbnail */}
                 <div className="w-16 aspect-[3/4] bg-neutral-100 dark:bg-neutral-900 shrink-0 overflow-hidden rounded-none border border-neutral-200 dark:border-neutral-800 flex items-center justify-center">
-                  {item.primaryImageUrl ? (
-                    <img
-                      src={item.primaryImageUrl}
-                      alt={item.name}
-                      className="w-full h-full object-cover mix-blend-multiply dark:mix-blend-normal"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-muted-foreground/40 text-[9px] uppercase tracking-widest">
-                      IMG
-                    </div>
-                  )}
+                  <ProductImage
+                    src={item.primaryImageUrl}
+                    alt={item.name}
+                    className="mix-blend-multiply dark:mix-blend-normal"
+                  />
                 </div>
 
                 <div className="flex-1 min-w-0 flex flex-col justify-between self-stretch py-0.5">
@@ -97,7 +77,7 @@ export default function OrderSummary({
                   </div>
 
                   <span className="text-xs font-bold text-foreground block mt-2">
-                    ${formatCurrency(item.unitPrice * item.quantity)}
+                    {formatPrice(item.unitPrice * item.quantity)}
                   </span>
                 </div>
               </div>
@@ -105,72 +85,12 @@ export default function OrderSummary({
           })}
         </div>
 
-        {/* Promo Code section */}
-        <div className="border-t border-neutral-200 dark:border-neutral-800 pt-4">
-          {!showPromo ? (
-            <button
-              type="button"
-              onClick={() => setShowPromo(true)}
-              className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-4 tracking-normal transition-colors cursor-pointer"
-            >
-              Use a promo code
-            </button>
-          ) : (
-            <div className="space-y-2 animate-in fade-in duration-150">
-              <div className="flex justify-between items-center">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-                  Promo Code
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowPromo(false)}
-                  className="text-[11px] text-muted-foreground hover:text-foreground underline cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
-              <div className="flex w-full">
-                <input
-                  type="text"
-                  value={promoCode}
-                  onChange={(e) => setPromoCode(e.target.value)}
-                  placeholder="Promo code"
-                  className="flex-1 h-[40px] px-3 text-xs border border-r-0 border-neutral-300 dark:border-neutral-700 bg-background text-foreground rounded-none uppercase placeholder:text-muted-foreground focus:outline-none focus:border-black dark:focus:border-white"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (promoCode.trim()) {
-                      toast.error("Invalid promo code");
-                    }
-                  }}
-                  className="h-[40px] px-4 text-xs font-bold uppercase tracking-widest border border-black dark:border-white bg-background text-foreground hover:bg-foreground hover:text-background transition-colors rounded-none shrink-0 cursor-pointer"
-                >
-                  Apply
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Subtotal, shipping and taxes rows */}
+        {/* Subtotal row */}
         <div className="space-y-3 text-xs text-muted-foreground border-t border-neutral-200 dark:border-neutral-800 pt-6">
           <div className="flex justify-between items-center">
             <span>Subtotal</span>
             <span className="font-medium text-foreground">
-              ${formatCurrency(subtotal)}
-            </span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span>Shipping</span>
-            <span className="font-medium text-foreground">
-              ${formatCurrency(shippingCost)}
-            </span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span>Taxes</span>
-            <span className="font-medium text-foreground">
-              ${formatCurrency(estimatedTaxes)}
+              {formatPrice(subtotal)}
             </span>
           </div>
         </div>
@@ -181,7 +101,7 @@ export default function OrderSummary({
             TOTAL
           </span>
           <span className="text-base sm:text-lg font-bold text-foreground">
-            ${formatCurrency(total)}
+            {formatPrice(total)}
           </span>
         </div>
 
@@ -208,7 +128,7 @@ export default function OrderSummary({
                 <span>Opening Payment Gateway...</span>
               </div>
             ) : (
-              `Pay $${formatCurrency(total)}`
+              `Pay ${formatPrice(total)}`
             )}
           </button>
         )}

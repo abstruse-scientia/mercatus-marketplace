@@ -9,11 +9,11 @@ export interface Product {
 }
 
 export interface CategorySummary {
-  id: number;
+  categoryId: number;
   categoryName: string;
   slug: string;
   productCount: number;
-  previewImageURL?: string;
+  previewImageUrl: string | null;
 }
 
 export interface PageResponse<T> {

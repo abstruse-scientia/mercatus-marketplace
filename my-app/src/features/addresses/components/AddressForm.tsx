@@ -1,8 +1,12 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import type { AddressRequest, Address } from "@/types";
 import { FormField } from "./FormField";
 import {
-  COUNTRY_CODES,
+  ADDRESS_FIELD_MAX_LENGTHS,
+  ADDRESS_REQUIRED_FIELDS,
+  DEFAULT_COUNTRY,
+  DEFAULT_COUNTRY_CODE,
+  normalizePhoneDigits,
   parsePhoneNumber,
   buildFullPhoneNumber,
   validateAddressField,
@@ -24,7 +28,6 @@ const getInitialFormData = (initialData?: Address | null): AddressFormData => {
   if (!initialData) {
     return {
       fullName: "",
-      countryCode: "+91",
       phoneDigits: "",
       flatHouse: "",
       area: "",
@@ -32,24 +35,21 @@ const getInitialFormData = (initialData?: Address | null): AddressFormData => {
       pincode: "",
       city: "",
       state: "",
-      country: "India",
+      country: DEFAULT_COUNTRY,
       isDefault: false,
     };
   }
 
-  const parsedPhone = parsePhoneNumber(initialData.mobileNumber);
-
   return {
     fullName: initialData.fullName || "",
-    countryCode: parsedPhone.countryCode,
-    phoneDigits: parsedPhone.phoneDigits,
+    phoneDigits: parsePhoneNumber(initialData.mobileNumber),
     flatHouse: initialData.flatHouse || "",
     area: initialData.area && initialData.area !== "N/A" ? initialData.area : "",
     landmark: initialData.landmark || "",
     pincode: initialData.pincode || "",
     city: initialData.city || "",
     state: initialData.state || "",
-    country: initialData.country || "India",
+    country: initialData.country || "",
     isDefault: Boolean(initialData.isDefault),
   };
 };
@@ -63,19 +63,25 @@ const AddressForm = ({
   cancelLabel = "Cancel",
   showDefaultCheckbox = true,
 }: AddressFormProps) => {
+  const formRef = useRef<HTMLFormElement>(null);
+
   const [formData, setFormData] = useState<AddressFormData>(() =>
     getInitialFormData(initialData)
   );
 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
     const { name, value, type } = e.target;
+    const nextValue =
+      name === "phoneDigits" ? normalizePhoneDigits(value) : value;
+
     setFormData((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
+      [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : nextValue,
     }));
   };
 
@@ -84,9 +90,11 @@ const AddressForm = ({
   };
 
   const getFieldError = (field: keyof AddressFormData): string | undefined => {
-    if (!touched[field]) return undefined;
+    if (!touched[field] && !(field === "country" && initialData)) {
+      return undefined;
+    }
     const value = typeof formData[field] === "string" ? (formData[field] as string) : "";
-    return validateAddressField(field, value, formData) || undefined;
+    return validateAddressField(field, value) || undefined;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -106,16 +114,21 @@ const AddressForm = ({
     setTouched(allTouched);
 
     const validationErrors = validateAddressForm(formData);
-    const hasErrors = Object.values(validationErrors).some(Boolean);
+    const firstInvalidField = ADDRESS_REQUIRED_FIELDS.find((field) =>
+      Boolean(validationErrors[field])
+    );
 
-    if (hasErrors) {
+    if (firstInvalidField) {
+      setHasAttemptedSubmit(true);
+      formRef.current
+        ?.querySelector<HTMLInputElement>(`#address-${firstInvalidField}`)
+        ?.focus();
       return;
     }
 
-    const fullMobile = buildFullPhoneNumber(
-      formData.countryCode,
-      formData.phoneDigits
-    );
+    setHasAttemptedSubmit(false);
+
+    const fullMobile = buildFullPhoneNumber(formData.phoneDigits);
 
     const payload: AddressRequest = {
       fullName: formData.fullName.trim(),
@@ -126,16 +139,19 @@ const AddressForm = ({
       pincode: formData.pincode.trim(),
       city: formData.city.trim(),
       state: formData.state.trim(),
-      country: formData.country.trim(),
+      country: DEFAULT_COUNTRY,
       isDefault: formData.isDefault,
     };
 
     await onSave(payload);
   };
 
+  const showSubmitError =
+    hasAttemptedSubmit && Object.values(validateAddressForm(formData)).some(Boolean);
+
   return (
     <div className="w-full bg-card text-card-foreground">
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-6">
         {/* Full Name & Phone Number */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <FormField
@@ -148,6 +164,7 @@ const AddressForm = ({
               id="address-fullName"
               type="text"
               name="fullName"
+              maxLength={ADDRESS_FIELD_MAX_LENGTHS.fullName}
               value={formData.fullName}
               onChange={handleChange}
               onBlur={() => handleBlur("fullName")}
@@ -167,23 +184,13 @@ const AddressForm = ({
             error={getFieldError("phoneDigits")}
           >
             <div className="flex gap-2">
-              <select
-                id="address-countryCode"
-                name="countryCode"
-                value={formData.countryCode}
-                onChange={handleChange}
-                aria-label="Country Code"
-                className="w-28 px-2 py-2.5 rounded-none border border-border bg-background text-foreground text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors cursor-pointer shrink-0"
-              >
-                {COUNTRY_CODES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              <span className="inline-flex items-center px-3.5 py-2.5 rounded-none border border-border bg-muted/40 text-foreground text-xs sm:text-sm font-medium shrink-0 select-none">
+                {DEFAULT_COUNTRY_CODE}
+              </span>
               <input
                 id="address-phoneDigits"
                 type="tel"
+                inputMode="numeric"
                 name="phoneDigits"
                 value={formData.phoneDigits}
                 onChange={handleChange}
@@ -211,6 +218,7 @@ const AddressForm = ({
               id="address-flatHouse"
               type="text"
               name="flatHouse"
+              maxLength={ADDRESS_FIELD_MAX_LENGTHS.flatHouse}
               value={formData.flatHouse}
               onChange={handleChange}
               onBlur={() => handleBlur("flatHouse")}
@@ -233,6 +241,7 @@ const AddressForm = ({
               id="address-area"
               type="text"
               name="area"
+              maxLength={ADDRESS_FIELD_MAX_LENGTHS.area}
               value={formData.area}
               onChange={handleChange}
               onBlur={() => handleBlur("area")}
@@ -257,6 +266,7 @@ const AddressForm = ({
               id="address-landmark"
               type="text"
               name="landmark"
+              maxLength={ADDRESS_FIELD_MAX_LENGTHS.landmark}
               value={formData.landmark || ""}
               onChange={handleChange}
               placeholder="Enter landmark"
@@ -274,6 +284,7 @@ const AddressForm = ({
               id="address-pincode"
               type="text"
               name="pincode"
+              maxLength={ADDRESS_FIELD_MAX_LENGTHS.pincode}
               value={formData.pincode}
               onChange={handleChange}
               onBlur={() => handleBlur("pincode")}
@@ -299,6 +310,7 @@ const AddressForm = ({
               id="address-city"
               type="text"
               name="city"
+              maxLength={ADDRESS_FIELD_MAX_LENGTHS.city}
               value={formData.city}
               onChange={handleChange}
               onBlur={() => handleBlur("city")}
@@ -321,6 +333,7 @@ const AddressForm = ({
               id="address-state"
               type="text"
               name="state"
+              maxLength={ADDRESS_FIELD_MAX_LENGTHS.state}
               value={formData.state}
               onChange={handleChange}
               onBlur={() => handleBlur("state")}
@@ -342,20 +355,17 @@ const AddressForm = ({
             required
             error={getFieldError("country")}
           >
-            <input
+            <div
               id="address-country"
-              type="text"
-              name="country"
-              value={formData.country}
-              onChange={handleChange}
-              onBlur={() => handleBlur("country")}
-              placeholder="Enter country"
-              className={`w-full px-3.5 py-2.5 rounded-none border bg-background text-foreground text-xs sm:text-sm focus:outline-none transition-colors placeholder:text-muted-foreground ${
+              tabIndex={-1}
+              className={`w-full px-3.5 py-2.5 rounded-none border bg-muted/40 text-foreground text-xs sm:text-sm font-medium select-none ${
                 getFieldError("country")
-                  ? "border-destructive focus:border-destructive"
-                  : "border-border focus:border-foreground"
+                  ? "border-destructive"
+                  : "border-border"
               }`}
-            />
+            >
+              {formData.country || "\u00A0"}
+            </div>
           </FormField>
         </div>
 
@@ -387,24 +397,33 @@ const AddressForm = ({
         )}
 
         {/* Actions Bottom Bar */}
-        <div className="pt-6 border-t border-border flex items-center justify-end gap-3">
-          {onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              disabled={isSaving}
-              className="px-5 py-2 border border-border bg-card text-foreground text-xs font-bold uppercase tracking-wider hover:bg-muted transition-colors rounded-none disabled:opacity-50 cursor-pointer"
-            >
-              {cancelLabel}
-            </button>
+        <div className="pt-6 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {showSubmitError ? (
+            <p role="alert" className="text-xs text-destructive font-medium">
+              Please fix the highlighted fields
+            </p>
+          ) : (
+            <span />
           )}
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="px-6 py-2 border border-foreground bg-foreground text-background text-xs font-bold uppercase tracking-wider hover:bg-background hover:text-foreground transition-colors rounded-none disabled:opacity-50 cursor-pointer"
-          >
-            {isSaving ? "Saving..." : submitLabel}
-          </button>
+          <div className="flex items-center justify-end gap-3">
+            {onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                disabled={isSaving}
+                className="px-5 py-2 border border-border bg-card text-foreground text-xs font-bold uppercase tracking-wider hover:bg-muted transition-colors rounded-none disabled:opacity-50 cursor-pointer"
+              >
+                {cancelLabel}
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="px-6 py-2 border border-foreground bg-foreground text-background text-xs font-bold uppercase tracking-wider hover:bg-background hover:text-foreground transition-colors rounded-none disabled:opacity-50 cursor-pointer"
+            >
+              {isSaving ? "Saving..." : submitLabel}
+            </button>
+          </div>
         </div>
       </form>
     </div>

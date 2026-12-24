@@ -26,8 +26,7 @@ const AddressCard = ({
             {address.fullName}
           </h3>
           {address.isDefault && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span className="inline-flex items-center px-2 py-0.5 rounded-none border border-foreground/30 text-[10px] font-semibold uppercase tracking-wide text-foreground">
               DEFAULT
             </span>
           )}
@@ -39,7 +38,8 @@ const AddressCard = ({
 
         <div className="text-xs text-muted-foreground leading-relaxed pt-1 space-y-0.5">
           <p>
-            {address.flatHouse}, {address.area}
+            {address.flatHouse}
+            {address.area && address.area !== "N/A" ? `, ${address.area}` : ""}
           </p>
           {address.landmark && <p>Near: {address.landmark}</p>}
           <p>

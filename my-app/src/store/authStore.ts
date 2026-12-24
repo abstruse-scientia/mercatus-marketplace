@@ -18,7 +18,6 @@ interface AuthState {
   login: (data: LoginRequest) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
-  refreshAuth: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -85,28 +84,6 @@ export const useAuthStore = create<AuthState>()(
             refreshToken: null,
             isAuthenticated: false,
           });
-        }
-      },
-
-      refreshAuth: async () => {
-        const { refreshToken } = get();
-        if (!refreshToken) return;
-
-        try {
-          const response = await authApi.refreshToken(refreshToken);
-          set({
-            jwtToken: response.jwtToken,
-            refreshToken: response.refreshToken,
-            isAuthenticated: true,
-          });
-        } catch (error) {
-          set({
-            user: null,
-            jwtToken: null,
-            refreshToken: null,
-            isAuthenticated: false,
-          });
-          throw error;
         }
       },
     }),

@@ -3,11 +3,7 @@ import { persist } from "zustand/middleware";
 import { cartApi } from "../api/cart.api";
 import type { CartResponse } from "../types";
 import { useAuthStore } from "./authStore";
-import axios from "axios";
-
-type APIErrorResponse = {
-  errorMessage?: string;
-};
+import { getApiErrorMessage } from "../utils/getApiErrorMessage";
 
 export interface CartState {
   cart: CartResponse | null;
@@ -25,17 +21,6 @@ export interface CartState {
 
 
 
-const getErrorMessage = (error: unknown, fallback: string): string => {
-  if (axios.isAxiosError<APIErrorResponse>(error)) {
-    return error.response?.data?.errorMessage ?? error.message ?? fallback;
-  }
-
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return fallback;
-};
-
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
@@ -52,7 +37,7 @@ export const useCartStore = create<CartState>()(
           set({ cart, isLoading: false });
         } catch (error: unknown) {
           set({
-            error: getErrorMessage(error, "Failed to fetch cart"),
+            error: getApiErrorMessage(error, "Failed to fetch cart"),
             isLoading: false,
           });
         } finally {
@@ -71,7 +56,7 @@ export const useCartStore = create<CartState>()(
           await get().fetchCart();
         } catch (error: unknown) {
           set({
-            error: getErrorMessage(error, "Failed to add item"),
+            error: getApiErrorMessage(error, "Failed to add item"),
             isLoading: false,
           });
           throw error;
@@ -124,7 +109,7 @@ export const useCartStore = create<CartState>()(
           // 4. Rollback on failure
           set({
             cart: previousCart,
-            error: getErrorMessage(error, "Failed to update quantity"),
+            error: getApiErrorMessage(error, "Failed to update quantity"),
           });
           throw error;
         }
@@ -157,7 +142,7 @@ export const useCartStore = create<CartState>()(
         } catch (error: unknown) {
           set({
             cart: previousCart,
-            error: getErrorMessage(error, "Failed to remove item"),
+            error: getApiErrorMessage(error, "Failed to remove item"),
           });
           throw error;
         }
@@ -171,7 +156,7 @@ export const useCartStore = create<CartState>()(
           await get().fetchCart();
         } catch (error: unknown) {
           set({
-            error: getErrorMessage(error, "Failed to clear cart"),
+            error: getApiErrorMessage(error, "Failed to clear cart"),
             isLoading: false,
           });
           throw error;
