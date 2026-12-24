@@ -14,6 +14,10 @@ import { formatPrice } from "../utils/formatPrice";
 const RED_BADGE = "text-red-700 dark:text-red-400 border-current";
 const GREEN_BADGE = "text-green-700 dark:text-green-400 border-current";
 const NEUTRAL_BADGE = "border-foreground/30 text-foreground";
+const CONTROL_SIZE_CLASS =
+  "inline-flex items-center justify-center h-8 min-w-[144px] px-3 rounded-none border text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap shrink-0";
+const CANCEL_BUTTON_CLASS = `${CONTROL_SIZE_CLASS} border-current text-red-700 dark:text-red-400 hover:opacity-75 transition-opacity cursor-pointer`;
+const VIEW_BUTTON_CLASS = `${CONTROL_SIZE_CLASS} border-foreground bg-foreground text-background hover:bg-background hover:text-foreground transition-colors`;
 
 function getOrderBadgeDisplay(order: OrderSummary): {
   label: string;
@@ -166,9 +170,7 @@ export default function Orders() {
     const { label, colorClass } = getOrderBadgeDisplay(order);
 
     return (
-      <span
-        className={`inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap shrink-0 ${colorClass}`}
-      >
+      <span className={`${CONTROL_SIZE_CLASS} ${colorClass}`}>
         {label}
       </span>
     );
@@ -289,8 +291,8 @@ export default function Orders() {
                   >
                     {/* Card Header */}
                     <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-border bg-muted/5">
-                      {/* Phone layout (< sm): 3 rows */}
-                      <div className="flex flex-col gap-1.5 sm:hidden text-xs">
+                      {/* Phone & tablet layout (< lg): 3 rows */}
+                      <div className="flex flex-col gap-1.5 lg:hidden text-xs">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-bold uppercase tracking-wider tabular-nums text-foreground truncate">
                             Order #{order.orderReference.toUpperCase()}
@@ -300,23 +302,23 @@ export default function Orders() {
                         <div className="text-muted-foreground">
                           Placed {formattedDate}
                         </div>
-                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                           <span className="font-bold tabular-nums text-foreground">
                             Total {formatPrice(order.totalAmount)}
                           </span>
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex items-center gap-2 shrink-0 ml-auto">
                             {canCancel && (
                               <button
                                 type="button"
                                 onClick={() => setOrderToCancel(order)}
-                                className="inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border border-current text-red-700 dark:text-red-400 text-[10px] font-semibold uppercase tracking-wide hover:opacity-75 transition-opacity shrink-0 cursor-pointer"
+                                className={CANCEL_BUTTON_CLASS}
                               >
                                 Cancel
                               </button>
                             )}
                             <Link
                               to={`/orders/${order.id}`}
-                              className="inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border border-foreground bg-foreground text-background text-[10px] font-semibold uppercase tracking-wide hover:bg-background hover:text-foreground transition-colors shrink-0"
+                              className={VIEW_BUTTON_CLASS}
                             >
                               View →
                             </Link>
@@ -324,18 +326,18 @@ export default function Orders() {
                         </div>
                       </div>
 
-                      {/* Desktop layout (sm+) */}
-                      <div className="hidden sm:flex sm:items-center justify-between gap-3">
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                          <span className="sm:w-[220px] shrink-0 font-bold uppercase tracking-wider tabular-nums text-foreground">
+                      {/* Desktop layout (lg+) */}
+                      <div className="hidden lg:flex lg:items-center justify-between gap-3">
+                        <div className="flex items-center gap-x-3 xl:gap-x-4 text-xs whitespace-nowrap min-w-0">
+                          <span className="min-w-0 truncate xl:w-[220px] xl:shrink-0 font-bold uppercase tracking-wider tabular-nums text-foreground">
                             Order #{order.orderReference.toUpperCase()}
                           </span>
-                          <span className="text-border">|</span>
-                          <span className="sm:w-[160px] shrink-0 text-muted-foreground">
+                          <span className="hidden xl:inline text-border">|</span>
+                          <span className="xl:w-[160px] shrink-0 text-muted-foreground">
                             Placed {formattedDate}
                           </span>
-                          <span className="text-border">|</span>
-                          <span className="sm:w-[130px] shrink-0 font-bold tabular-nums text-foreground">
+                          <span className="hidden xl:inline text-border">|</span>
+                          <span className="xl:w-[130px] shrink-0 font-bold tabular-nums text-foreground">
                             Total {formatPrice(order.totalAmount)}
                           </span>
                         </div>
@@ -346,7 +348,7 @@ export default function Orders() {
                             <button
                               type="button"
                               onClick={() => setOrderToCancel(order)}
-                              className="inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border border-current text-red-700 dark:text-red-400 text-[10px] font-semibold uppercase tracking-wide hover:opacity-75 transition-opacity shrink-0 cursor-pointer"
+                              className={CANCEL_BUTTON_CLASS}
                             >
                               Cancel
                             </button>
@@ -354,7 +356,7 @@ export default function Orders() {
 
                           <Link
                             to={`/orders/${order.id}`}
-                            className="inline-flex items-center justify-center h-8 min-w-[88px] px-3 rounded-none border border-foreground bg-foreground text-background text-[10px] font-semibold uppercase tracking-wide hover:bg-background hover:text-foreground transition-colors shrink-0"
+                            className={VIEW_BUTTON_CLASS}
                           >
                             View →
                           </Link>
